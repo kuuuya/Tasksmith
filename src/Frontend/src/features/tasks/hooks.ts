@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { completeTask, createTask, deleteTask, fetchTasks, reopenTask } from './api'
-import type { CreateTaskDto } from './types'
+import { completeTask, createTask, deleteTask, fetchTasks, reopenTask, updateTask } from './api'
+import type { CreateTaskDto, UpdateTaskDto } from './types'
 
 const tasksQueryKey = ['tasks'] as const
 
@@ -17,6 +17,14 @@ export function useCreateTask() {
   const invalidate = useInvalidateTasks()
   return useMutation({
     mutationFn: (body: CreateTaskDto) => createTask(body),
+    onSuccess: invalidate,
+  })
+}
+
+export function useUpdateTask() {
+  const invalidate = useInvalidateTasks()
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: UpdateTaskDto }) => updateTask(id, body),
     onSuccess: invalidate,
   })
 }

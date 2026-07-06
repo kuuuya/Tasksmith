@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { toDateInputValue } from './task-utils'
+import type { TaskDto } from './types'
 
 export const taskFormSchema = z.object({
   title: z
@@ -12,10 +14,18 @@ export const taskFormSchema = z.object({
 
 export type TaskFormValues = z.infer<typeof taskFormSchema>
 
-export function toCreateTaskDto(values: TaskFormValues) {
+export function toTaskDto(values: TaskFormValues) {
   return {
     title: values.title,
     description: values.description === '' ? null : values.description,
     dueDate: values.dueDate === '' ? null : new Date(values.dueDate).toISOString(),
+  }
+}
+
+export function toFormValues(task: TaskDto): TaskFormValues {
+  return {
+    title: task.title,
+    description: task.description ?? '',
+    dueDate: task.dueDate === null ? '' : toDateInputValue(task.dueDate),
   }
 }

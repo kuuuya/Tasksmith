@@ -26,4 +26,38 @@ describe('TaskForm', () => {
     )
     expect(screen.getByLabelText('タイトル')).toHaveValue('')
   })
+
+  it('initialValuesを渡すと初期値が表示される', () => {
+    render(
+      <TaskForm
+        onSubmit={vi.fn()}
+        initialValues={{ title: '既存タスク', description: '説明', dueDate: '2026-07-31' }}
+        submitLabel="保存"
+        onCancel={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByLabelText('タイトル')).toHaveValue('既存タスク')
+    expect(screen.getByLabelText('説明')).toHaveValue('説明')
+    expect(screen.getByLabelText('期限')).toHaveValue('2026-07-31')
+    expect(screen.getByRole('button', { name: '保存' })).toBeInTheDocument()
+  })
+
+  it('キャンセルボタンを押すとonCancelが呼ばれ、onSubmitは呼ばれない', async () => {
+    const onSubmit = vi.fn()
+    const onCancel = vi.fn()
+    render(
+      <TaskForm
+        onSubmit={onSubmit}
+        initialValues={{ title: '既存タスク', description: '', dueDate: '' }}
+        submitLabel="保存"
+        onCancel={onCancel}
+      />,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'キャンセル' }))
+
+    expect(onCancel).toHaveBeenCalled()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
 })
