@@ -4,11 +4,20 @@ import { taskFormSchema, type TaskFormValues } from './task-form-schema'
 
 type TaskFormProps = {
   onSubmit: (values: TaskFormValues) => Promise<void>
+  initialValues?: TaskFormValues
+  submitLabel?: string
+  onCancel?: () => void
 }
 
-const defaultValues: TaskFormValues = { title: '', description: '', dueDate: '' }
+const emptyValues: TaskFormValues = { title: '', description: '', dueDate: '' }
 
-export function TaskForm({ onSubmit }: TaskFormProps) {
+export function TaskForm({
+  onSubmit,
+  initialValues,
+  submitLabel = 'タスクを追加',
+  onCancel,
+}: TaskFormProps) {
+  const defaultValues = initialValues ?? emptyValues
   const {
     register,
     handleSubmit,
@@ -43,9 +52,16 @@ export function TaskForm({ onSubmit }: TaskFormProps) {
         <input id="task-due-date" type="date" {...register('dueDate')} />
       </div>
 
-      <button type="submit" disabled={isSubmitting}>
-        タスクを追加
-      </button>
+      <div className="task-form-actions">
+        <button type="submit" disabled={isSubmitting}>
+          {submitLabel}
+        </button>
+        {onCancel && (
+          <button type="button" className="task-form-cancel" onClick={onCancel}>
+            キャンセル
+          </button>
+        )}
+      </div>
     </form>
   )
 }
