@@ -66,15 +66,9 @@ public sealed class TaskService(IAppDbContext dbContext, TimeProvider timeProvid
         return Result.Success();
     }
 
-    public Task<Result<TaskResponse>> CompleteAsync(Guid id, CancellationToken cancellationToken)
-        => ChangeCompletionAsync(id, static (task, now) => task.Complete(now), cancellationToken);
-
-    public Task<Result<TaskResponse>> ReopenAsync(Guid id, CancellationToken cancellationToken)
-        => ChangeCompletionAsync(id, static (task, now) => task.Reopen(now), cancellationToken);
-
-    private async Task<Result<TaskResponse>> ChangeCompletionAsync(
+    public async Task<Result<TaskResponse>> ChangeStatusAsync(
         Guid id,
-        Action<TaskItem, DateTimeOffset> change,
+        ChangeTaskStatusRequest request,
         CancellationToken cancellationToken)
     {
         var task = await dbContext.Tasks.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
@@ -83,7 +77,12 @@ public sealed class TaskService(IAppDbContext dbContext, TimeProvider timeProvid
             return Result.Failure<TaskResponse>(TaskNotFound(id));
         }
 
-        change(task, timeProvider.GetUtcNow());
+        if (!task.TryChangeStatus(request.Status, timeProvider.GetUtcNow()))
+        {
+            return Result.Failure<TaskResponse>(
+                Error.Conflict($"Cannot transition task from '{task.Status}' to '{request.Status}'."));
+        }
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Success(TaskResponse.FromEntity(task));

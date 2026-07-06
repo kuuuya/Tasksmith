@@ -19,8 +19,11 @@ public sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
         builder.Property(t => t.Description)
             .HasMaxLength(TaskItem.DescriptionMaxLength);
 
-        builder.Property(t => t.IsCompleted)
-            .IsRequired();
+        // 数値保存はenumの並び替えに弱く、SQLの可読性も低いため文字列で保存する (ADR 0002)
+        builder.Property(t => t.Status)
+            .IsRequired()
+            .HasConversion<string>()
+            .HasMaxLength(20);
 
         builder.Property(t => t.CreatedAt)
             .IsRequired();

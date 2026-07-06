@@ -1,3 +1,4 @@
+using FableTodo.Application.Common;
 using FableTodo.Application.Tasks;
 using FluentValidation;
 
@@ -57,16 +58,28 @@ public static class TaskEndpoints
             return result.IsSuccess ? Results.NoContent() : Results.NotFound();
         });
 
-        group.MapPost("/{id:guid}/complete", async (Guid id, TaskService service, CancellationToken cancellationToken) =>
+        group.MapPost("/{id:guid}/status", async (
+            Guid id,
+            ChangeTaskStatusRequest request,
+            IValidator<ChangeTaskStatusRequest> validator,
+            TaskService service,
+            CancellationToken cancellationToken) =>
         {
-            var result = await service.CompleteAsync(id, cancellationToken);
-            return result.IsSuccess ? Results.Ok(result.Value) : Results.NotFound();
-        });
+            var validation = await validator.ValidateAsync(request, cancellationToken);
+            if (!validation.IsValid)
+            {
+                return Results.ValidationProblem(validation.ToDictionary());
+            }
 
-        group.MapPost("/{id:guid}/reopen", async (Guid id, TaskService service, CancellationToken cancellationToken) =>
-        {
-            var result = await service.ReopenAsync(id, cancellationToken);
-            return result.IsSuccess ? Results.Ok(result.Value) : Results.NotFound();
+            var result = await service.ChangeStatusAsync(id, request, cancellationToken);
+            if (result.IsSuccess)
+            {
+                return Results.Ok(result.Value);
+            }
+
+            return result.Error!.Code == Error.ConflictCode
+                ? Results.Problem(statusCode: StatusCodes.Status409Conflict, detail: result.Error.Message)
+                : Results.NotFound();
         });
 
         return app;

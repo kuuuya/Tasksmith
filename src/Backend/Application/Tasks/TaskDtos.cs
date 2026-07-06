@@ -1,4 +1,5 @@
 using FableTodo.Domain.Tasks;
+using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
 
 namespace FableTodo.Application.Tasks;
 
@@ -6,12 +7,14 @@ public sealed record CreateTaskRequest(string Title, string? Description, DateTi
 
 public sealed record UpdateTaskRequest(string Title, string? Description, DateTimeOffset? DueDate);
 
+public sealed record ChangeTaskStatusRequest(TaskStatus Status);
+
 public sealed record TaskResponse(
     Guid Id,
     string Title,
     string? Description,
     DateTimeOffset? DueDate,
-    bool IsCompleted,
+    TaskStatus Status,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt)
 {
@@ -20,7 +23,7 @@ public sealed record TaskResponse(
         task.Title,
         task.Description,
         task.DueDate,
-        task.IsCompleted,
+        task.Status,
         task.CreatedAt,
         task.UpdatedAt);
 }

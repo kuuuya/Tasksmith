@@ -6,8 +6,8 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      # ローカルの別プロジェクトが 5432 を使用しているため 5433 で公開する
-      - "5433:5432"
+      # 5432 は別プロジェクトのコンテナ、5433 はローカルの PostgreSQL サービスが使用しているため 5434 で公開する
+      - "5434:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 

@@ -1,9 +1,15 @@
 import { useState } from 'react'
-import { useCompleteTask, useDeleteTask, useReopenTask, useTasks, useUpdateTask } from './hooks'
+import { useChangeTaskStatus, useDeleteTask, useTasks, useUpdateTask } from './hooks'
 import { TaskForm } from './task-form'
 import { toFormValues, toTaskDto, type TaskFormValues } from './task-form-schema'
-import { filterTasks, isOverdue, type TaskFilter } from './task-utils'
-import type { TaskDto } from './types'
+import {
+  allowedTransitions,
+  filterTasks,
+  isOverdue,
+  taskStatusLabels,
+  type TaskFilter,
+} from './task-utils'
+import type { TaskDto, TaskStatus } from './types'
 
 export function TaskList({ filter }: { filter: TaskFilter }) {
   const { data: tasks, isPending, isError } = useTasks()
@@ -36,18 +42,9 @@ export function TaskList({ filter }: { filter: TaskFilter }) {
 
 function TaskListItem({ task }: { task: TaskDto }) {
   const [isEditing, setIsEditing] = useState(false)
-  const completeTask = useCompleteTask()
-  const reopenTask = useReopenTask()
+  const changeStatus = useChangeTaskStatus()
   const deleteTask = useDeleteTask()
   const updateTask = useUpdateTask()
-
-  const toggleCompletion = () => {
-    if (task.isCompleted) {
-      reopenTask.mutate(task.id)
-    } else {
-      completeTask.mutate(task.id)
-    }
-  }
 
   const handleUpdate = async (values: TaskFormValues) => {
     await updateTask.mutateAsync({ id: task.id, body: toTaskDto(values) })
@@ -69,22 +66,39 @@ function TaskListItem({ task }: { task: TaskDto }) {
   }
 
   const overdue = isOverdue(task)
+  const isDone = task.status === 'done'
 
   return (
-    <li className={task.isCompleted ? 'task-item task-item-completed' : 'task-item'}>
-      <label className="task-item-main">
-        <input type="checkbox" checked={task.isCompleted} onChange={toggleCompletion} />
-        <span className="task-item-body">
-          <span className="task-item-title">{task.title}</span>
-          {task.description && <span className="task-item-description">{task.description}</span>}
-        </span>
-      </label>
+    <li className={isDone ? 'task-item task-item-completed' : 'task-item'}>
+      <span className={`task-status-badge task-status-${task.status}`}>
+        {taskStatusLabels[task.status]}
+      </span>
+      <span className="task-item-body">
+        <span className="task-item-title">{task.title}</span>
+        {task.description && <span className="task-item-description">{task.description}</span>}
+        {changeStatus.isError && <span role="alert">状態を変更できませんでした。</span>}
+      </span>
       {overdue && <span className="task-item-overdue-badge">期限切れ</span>}
       {task.dueDate && (
         <span className={overdue ? 'task-item-due task-item-due-overdue' : 'task-item-due'}>
           期限: {new Date(task.dueDate).toLocaleDateString()}
         </span>
       )}
+      <select
+        className="task-status-select"
+        aria-label={`${task.title} の状態を変更`}
+        value={task.status}
+        onChange={(e) => changeStatus.mutate({ id: task.id, status: e.target.value as TaskStatus })}
+      >
+        <option value={task.status} disabled>
+          {taskStatusLabels[task.status]}
+        </option>
+        {allowedTransitions[task.status].map((next) => (
+          <option key={next} value={next}>
+            → {taskStatusLabels[next]}
+          </option>
+        ))}
+      </select>
       <button type="button" onClick={() => setIsEditing(true)}>
         編集
       </button>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { filterTasks, isOverdue } from './task-utils'
-import type { TaskDto } from './types'
+import { allowedTransitions, filterTasks, isOverdue } from './task-utils'
+import type { TaskDto, TaskStatus } from './types'
 
 function makeTask(overrides: Partial<TaskDto> = {}): TaskDto {
   return {
@@ -8,7 +8,7 @@ function makeTask(overrides: Partial<TaskDto> = {}): TaskDto {
     title: 'タスク',
     description: null,
     dueDate: null,
-    isCompleted: false,
+    status: 'todo',
     createdAt: '2026-07-01T00:00:00Z',
     updatedAt: '2026-07-01T00:00:00Z',
     ...overrides,
@@ -30,10 +30,16 @@ describe('isOverdue', () => {
     expect(isOverdue(task, now)).toBe(false)
   })
 
-  it('期限が過ぎていても完了済みなら期限切れにならない', () => {
-    const task = makeTask({ dueDate: new Date(2026, 6, 6).toISOString(), isCompleted: true })
+  it('期限が過ぎていても完了(done)なら期限切れにならない', () => {
+    const task = makeTask({ dueDate: new Date(2026, 6, 6).toISOString(), status: 'done' })
 
     expect(isOverdue(task, now)).toBe(false)
+  })
+
+  it('レビュー中でも期限が過ぎていれば期限切れになる', () => {
+    const task = makeTask({ dueDate: new Date(2026, 6, 6).toISOString(), status: 'inReview' })
+
+    expect(isOverdue(task, now)).toBe(true)
   })
 
   it('期限がなければ期限切れにならない', () => {
@@ -43,20 +49,39 @@ describe('isOverdue', () => {
 
 describe('filterTasks', () => {
   const tasks = [
-    makeTask({ id: 'a', isCompleted: false }),
-    makeTask({ id: 'b', isCompleted: true }),
-    makeTask({ id: 'c', isCompleted: false }),
+    makeTask({ id: 'a', status: 'todo' }),
+    makeTask({ id: 'b', status: 'done' }),
+    makeTask({ id: 'c', status: 'inProgress' }),
+    makeTask({ id: 'd', status: 'inReview' }),
   ]
 
   it('allはすべてのタスクを返す', () => {
-    expect(filterTasks(tasks, 'all')).toHaveLength(3)
+    expect(filterTasks(tasks, 'all')).toHaveLength(4)
   })
 
-  it('activeは未完了のタスクのみ返す', () => {
-    expect(filterTasks(tasks, 'active').map((t) => t.id)).toEqual(['a', 'c'])
+  it('activeはdone以外のタスクのみ返す', () => {
+    expect(filterTasks(tasks, 'active').map((t) => t.id)).toEqual(['a', 'c', 'd'])
   })
 
-  it('completedは完了済みのタスクのみ返す', () => {
+  it('completedはdoneのタスクのみ返す', () => {
     expect(filterTasks(tasks, 'completed').map((t) => t.id)).toEqual(['b'])
+  })
+})
+
+describe('allowedTransitions', () => {
+  // 正はバックエンドの TaskWorkflow.cs。このテストはフロント側マップの構造を守る
+  it('バックエンドと同じ遷移ルールが定義されている', () => {
+    expect(allowedTransitions).toEqual({
+      todo: ['inProgress'],
+      inProgress: ['inReview', 'todo'],
+      inReview: ['done', 'inProgress'],
+      done: ['inProgress'],
+    })
+  })
+
+  it('すべての状態に遷移先があり行き止まりがない', () => {
+    for (const status of Object.keys(allowedTransitions) as TaskStatus[]) {
+      expect(allowedTransitions[status].length).toBeGreaterThan(0)
+    }
   })
 })
