@@ -1,12 +1,21 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using FableTodo.Application.Tasks;
 using FluentAssertions;
+using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
 
 namespace FableTodo.IntegrationTests;
 
 public class TasksApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
+    // API と同じ enum シリアライズ設定 (camelCase 文字列)
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+    };
+
     private readonly HttpClient _client = factory.CreateClient();
 
     [Fact]
@@ -14,13 +23,13 @@ public class TasksApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var request = new CreateTaskRequest("最初のタスク", "説明", null);
 
-        var response = await _client.PostAsJsonAsync("/api/tasks", request);
+        var response = await _client.PostAsJsonAsync("/api/tasks", request, JsonOptions);
 
         response.StatusCode.Should().Be(HttpStatusCode.Created);
-        var created = await response.Content.ReadFromJsonAsync<TaskResponse>();
+        var created = await response.Content.ReadFromJsonAsync<TaskResponse>(JsonOptions);
         created.Should().NotBeNull();
         created.Title.Should().Be("最初のタスク");
-        created.IsCompleted.Should().BeFalse();
+        created.Status.Should().Be(TaskStatus.Todo);
         response.Headers.Location.Should().Be(new Uri($"/api/tasks/{created.Id}", UriKind.Relative));
     }
 
@@ -29,7 +38,7 @@ public class TasksApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var request = new CreateTaskRequest("", null, null);
 
-        var response = await _client.PostAsJsonAsync("/api/tasks", request);
+        var response = await _client.PostAsJsonAsync("/api/tasks", request, JsonOptions);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
@@ -42,7 +51,7 @@ public class TasksApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var response = await _client.GetAsync($"/api/tasks/{created.Id}");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var task = await response.Content.ReadFromJsonAsync<TaskResponse>();
+        var task = await response.Content.ReadFromJsonAsync<TaskResponse>(JsonOptions);
         task!.Id.Should().Be(created.Id);
     }
 
@@ -60,7 +69,7 @@ public class TasksApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var first = await CreateTaskAsync("一覧テスト1");
         var second = await CreateTaskAsync("一覧テスト2");
 
-        var tasks = await _client.GetFromJsonAsync<List<TaskResponse>>("/api/tasks");
+        var tasks = await _client.GetFromJsonAsync<List<TaskResponse>>("/api/tasks", JsonOptions);
 
         tasks.Should().NotBeNull();
         tasks.Select(t => t.Id).Should().Contain([first.Id, second.Id]);
@@ -72,10 +81,10 @@ public class TasksApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var created = await CreateTaskAsync("更新前");
         var request = new UpdateTaskRequest("更新後", "説明を追加", null);
 
-        var response = await _client.PutAsJsonAsync($"/api/tasks/{created.Id}", request);
+        var response = await _client.PutAsJsonAsync($"/api/tasks/{created.Id}", request, JsonOptions);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var updated = await response.Content.ReadFromJsonAsync<TaskResponse>();
+        var updated = await response.Content.ReadFromJsonAsync<TaskResponse>(JsonOptions);
         updated!.Title.Should().Be("更新後");
         updated.Description.Should().Be("説明を追加");
     }
@@ -85,34 +94,67 @@ public class TasksApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var request = new UpdateTaskRequest("更新後", null, null);
 
-        var response = await _client.PutAsJsonAsync($"/api/tasks/{Guid.NewGuid()}", request);
+        var response = await _client.PutAsJsonAsync($"/api/tasks/{Guid.NewGuid()}", request, JsonOptions);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
-    public async Task CompleteTask_未完了のタスク_完了状態になる()
+    public async Task ChangeStatus_許可された遷移_200と更新後のタスクを返す()
     {
-        var created = await CreateTaskAsync("完了テスト");
+        var created = await CreateTaskAsync("遷移テスト");
 
-        var response = await _client.PostAsync($"/api/tasks/{created.Id}/complete", null);
+        var response = await ChangeStatusAsync(created.Id, TaskStatus.InProgress);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var completed = await response.Content.ReadFromJsonAsync<TaskResponse>();
-        completed!.IsCompleted.Should().BeTrue();
+        var updated = await response.Content.ReadFromJsonAsync<TaskResponse>(JsonOptions);
+        updated!.Status.Should().Be(TaskStatus.InProgress);
     }
 
     [Fact]
-    public async Task ReopenTask_完了済みのタスク_未完了に戻る()
+    public async Task ChangeStatus_ワークフロー全体_TodoからDoneまで遷移できる()
     {
-        var created = await CreateTaskAsync("再開テスト");
-        await _client.PostAsync($"/api/tasks/{created.Id}/complete", null);
+        var created = await CreateTaskAsync("全体遷移テスト");
 
-        var response = await _client.PostAsync($"/api/tasks/{created.Id}/reopen", null);
+        foreach (var next in new[] { TaskStatus.InProgress, TaskStatus.InReview, TaskStatus.Done })
+        {
+            var response = await ChangeStatusAsync(created.Id, next);
+            response.StatusCode.Should().Be(HttpStatusCode.OK, $"{next} への遷移は許可されているはず");
+        }
 
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var reopened = await response.Content.ReadFromJsonAsync<TaskResponse>();
-        reopened!.IsCompleted.Should().BeFalse();
+        var final = await _client.GetFromJsonAsync<TaskResponse>($"/api/tasks/{created.Id}", JsonOptions);
+        final!.Status.Should().Be(TaskStatus.Done);
+    }
+
+    [Fact]
+    public async Task ChangeStatus_許可されない遷移_409を返し状態が変わらない()
+    {
+        var created = await CreateTaskAsync("不正遷移テスト");
+
+        var response = await ChangeStatusAsync(created.Id, TaskStatus.Done);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var task = await _client.GetFromJsonAsync<TaskResponse>($"/api/tasks/{created.Id}", JsonOptions);
+        task!.Status.Should().Be(TaskStatus.Todo);
+    }
+
+    [Fact]
+    public async Task ChangeStatus_不正なステータス文字列_400を返す()
+    {
+        var created = await CreateTaskAsync("不正値テスト");
+
+        var response = await _client.PostAsJsonAsync(
+            $"/api/tasks/{created.Id}/status", new { status = "unknown" }, JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task ChangeStatus_存在しないタスク_404を返す()
+    {
+        var response = await ChangeStatusAsync(Guid.NewGuid(), TaskStatus.InProgress);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -137,8 +179,11 @@ public class TasksApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
     private async Task<TaskResponse> CreateTaskAsync(string title)
     {
-        var response = await _client.PostAsJsonAsync("/api/tasks", new CreateTaskRequest(title, null, null));
+        var response = await _client.PostAsJsonAsync("/api/tasks", new CreateTaskRequest(title, null, null), JsonOptions);
         response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<TaskResponse>())!;
+        return (await response.Content.ReadFromJsonAsync<TaskResponse>(JsonOptions))!;
     }
+
+    private Task<HttpResponseMessage> ChangeStatusAsync(Guid id, TaskStatus status)
+        => _client.PostAsJsonAsync($"/api/tasks/{id}/status", new ChangeTaskStatusRequest(status), JsonOptions);
 }

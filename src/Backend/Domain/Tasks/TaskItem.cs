@@ -1,8 +1,5 @@
 namespace FableTodo.Domain.Tasks;
 
-/// <summary>
-/// Stage 1: あえて素朴なタスク。状態は IsCompleted のみ(Stage 2 で TaskStatus へ置き換える予定)。
-/// </summary>
 public sealed class TaskItem
 {
     public const int TitleMaxLength = 200;
@@ -12,7 +9,7 @@ public sealed class TaskItem
     public string Title { get; private set; } = null!;
     public string? Description { get; private set; }
     public DateTimeOffset? DueDate { get; private set; }
-    public bool IsCompleted { get; private set; }
+    public TaskStatus Status { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
 
@@ -29,7 +26,7 @@ public sealed class TaskItem
             Title = ValidateTitle(title),
             Description = ValidateDescription(description),
             DueDate = dueDate?.ToUniversalTime(),
-            IsCompleted = false,
+            Status = TaskStatus.Todo,
             CreatedAt = now,
             UpdatedAt = now,
         };
@@ -43,26 +40,19 @@ public sealed class TaskItem
         UpdatedAt = now;
     }
 
-    public void Complete(DateTimeOffset now)
+    /// <summary>
+    /// 状態を遷移させる。ワークフロー上許可されない遷移の場合は false を返し、状態を変えない。
+    /// </summary>
+    public bool TryChangeStatus(TaskStatus newStatus, DateTimeOffset now)
     {
-        if (IsCompleted)
+        if (!TaskWorkflow.CanTransition(Status, newStatus))
         {
-            return;
+            return false;
         }
 
-        IsCompleted = true;
+        Status = newStatus;
         UpdatedAt = now;
-    }
-
-    public void Reopen(DateTimeOffset now)
-    {
-        if (!IsCompleted)
-        {
-            return;
-        }
-
-        IsCompleted = false;
-        UpdatedAt = now;
+        return true;
     }
 
     private static string ValidateTitle(string title)

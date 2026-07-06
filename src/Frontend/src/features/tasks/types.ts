@@ -1,9 +1,11 @@
+export type TaskStatus = 'todo' | 'inProgress' | 'inReview' | 'done'
+
 export type TaskDto = {
   id: string
   title: string
   description: string | null
   dueDate: string | null
-  isCompleted: boolean
+  status: TaskStatus
   createdAt: string
   updatedAt: string
 }

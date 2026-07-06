@@ -1,5 +1,5 @@
 import { apiRequest } from '../../shared/api/api-client'
-import type { CreateTaskDto, TaskDto, UpdateTaskDto } from './types'
+import type { CreateTaskDto, TaskDto, TaskStatus, UpdateTaskDto } from './types'
 
 export function fetchTasks(): Promise<TaskDto[]> {
   return apiRequest<TaskDto[]>('/api/tasks')
@@ -21,10 +21,9 @@ export function deleteTask(id: string): Promise<void> {
   return apiRequest<void>(`/api/tasks/${id}`, { method: 'DELETE' })
 }
 
-export function completeTask(id: string): Promise<TaskDto> {
-  return apiRequest<TaskDto>(`/api/tasks/${id}/complete`, { method: 'POST' })
-}
-
-export function reopenTask(id: string): Promise<TaskDto> {
-  return apiRequest<TaskDto>(`/api/tasks/${id}/reopen`, { method: 'POST' })
+export function changeTaskStatus(id: string, status: TaskStatus): Promise<TaskDto> {
+  return apiRequest<TaskDto>(`/api/tasks/${id}/status`, {
+    method: 'POST',
+    body: JSON.stringify({ status }),
+  })
 }

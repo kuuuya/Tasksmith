@@ -1,11 +1,12 @@
 using FableTodo.Domain.Tasks;
 using FluentAssertions;
+using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
 
 namespace FableTodo.UnitTests.Domain;
 
 public class TaskItemTests
 {
-    private static readonly DateTimeOffset Now = new(2026, 7, 6, 12, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Now = new(2026, 7, 7, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
     public void Create_有効な入力_プロパティが設定される()
@@ -18,7 +19,7 @@ public class TaskItemTests
         task.Title.Should().Be("設計を学ぶ");
         task.Description.Should().Be("モジュラーモノリスで作る");
         task.DueDate.Should().Be(dueDate);
-        task.IsCompleted.Should().BeFalse();
+        task.Status.Should().Be(TaskStatus.Todo);
         task.CreatedAt.Should().Be(Now);
         task.UpdatedAt.Should().Be(Now);
     }
@@ -74,51 +75,50 @@ public class TaskItemTests
     }
 
     [Fact]
-    public void Complete_未完了のタスク_完了になる()
+    public void TryChangeStatus_許可された遷移_状態と更新日時が変わりtrueを返す()
     {
         var task = TaskItem.Create("タイトル", null, null, Now);
         var later = Now.AddHours(1);
 
-        task.Complete(later);
+        var result = task.TryChangeStatus(TaskStatus.InProgress, later);
 
-        task.IsCompleted.Should().BeTrue();
+        result.Should().BeTrue();
+        task.Status.Should().Be(TaskStatus.InProgress);
         task.UpdatedAt.Should().Be(later);
     }
 
     [Fact]
-    public void Complete_完了済みのタスク_更新日時が変わらない()
-    {
-        var task = TaskItem.Create("タイトル", null, null, Now);
-        var first = Now.AddHours(1);
-        task.Complete(first);
-
-        task.Complete(Now.AddHours(2));
-
-        task.IsCompleted.Should().BeTrue();
-        task.UpdatedAt.Should().Be(first);
-    }
-
-    [Fact]
-    public void Reopen_完了済みのタスク_未完了に戻る()
-    {
-        var task = TaskItem.Create("タイトル", null, null, Now);
-        task.Complete(Now.AddHours(1));
-        var later = Now.AddHours(2);
-
-        task.Reopen(later);
-
-        task.IsCompleted.Should().BeFalse();
-        task.UpdatedAt.Should().Be(later);
-    }
-
-    [Fact]
-    public void Reopen_未完了のタスク_更新日時が変わらない()
+    public void TryChangeStatus_許可されない遷移_状態が変わらずfalseを返す()
     {
         var task = TaskItem.Create("タイトル", null, null, Now);
 
-        task.Reopen(Now.AddHours(1));
+        var result = task.TryChangeStatus(TaskStatus.Done, Now.AddHours(1));
 
-        task.IsCompleted.Should().BeFalse();
+        result.Should().BeFalse();
+        task.Status.Should().Be(TaskStatus.Todo);
         task.UpdatedAt.Should().Be(Now);
+    }
+
+    [Fact]
+    public void TryChangeStatus_同じ状態への遷移_falseを返す()
+    {
+        var task = TaskItem.Create("タイトル", null, null, Now);
+
+        var result = task.TryChangeStatus(TaskStatus.Todo, Now.AddHours(1));
+
+        result.Should().BeFalse();
+        task.UpdatedAt.Should().Be(Now);
+    }
+
+    [Fact]
+    public void TryChangeStatus_ワークフロー全体_TodoからDoneまで遷移できる()
+    {
+        var task = TaskItem.Create("タイトル", null, null, Now);
+
+        task.TryChangeStatus(TaskStatus.InProgress, Now.AddHours(1)).Should().BeTrue();
+        task.TryChangeStatus(TaskStatus.InReview, Now.AddHours(2)).Should().BeTrue();
+        task.TryChangeStatus(TaskStatus.Done, Now.AddHours(3)).Should().BeTrue();
+
+        task.Status.Should().Be(TaskStatus.Done);
     }
 }

@@ -135,18 +135,50 @@ body {
   border-radius: 8px;
 }
 
-.task-item-main {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  cursor: pointer;
-}
-
 .task-item-body {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex: 1;
+}
+
+.task-item-body span[role='alert'] {
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.task-status-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.task-status-todo {
+  background: #6b7280;
+}
+
+.task-status-inProgress {
+  background: #2563eb;
+}
+
+.task-status-inReview {
+  background: #d97706;
+}
+
+.task-status-done {
+  background: #16a34a;
+}
+
+.task-status-select {
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
 }
 
 .task-item-description {

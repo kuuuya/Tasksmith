@@ -57,7 +57,7 @@ describe('toFormValues', () => {
       title: 'タイトル',
       description: null,
       dueDate: null,
-      isCompleted: false,
+      status: 'todo',
       createdAt: '2026-07-01T00:00:00Z',
       updatedAt: '2026-07-01T00:00:00Z',
     }
@@ -71,7 +71,7 @@ describe('toFormValues', () => {
       title: 'タイトル',
       description: '説明',
       dueDate: new Date(2026, 6, 31).toISOString(),
-      isCompleted: false,
+      status: 'todo',
       createdAt: '2026-07-01T00:00:00Z',
       updatedAt: '2026-07-01T00:00:00Z',
     }

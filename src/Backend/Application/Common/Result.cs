@@ -2,7 +2,11 @@ namespace FableTodo.Application.Common;
 
 public sealed record Error(string Code, string Message)
 {
-    public static Error NotFound(string message) => new("NotFound", message);
+    public const string NotFoundCode = "NotFound";
+    public const string ConflictCode = "Conflict";
+
+    public static Error NotFound(string message) => new(NotFoundCode, message);
+    public static Error Conflict(string message) => new(ConflictCode, message);
 }
 
 public class Result
