@@ -1,0 +1,40 @@
+using FableTodo.Api.Endpoints;
+using FableTodo.Application.Abstractions;
+using FableTodo.Application.Tasks;
+using FableTodo.Infrastructure.Persistence;
+using FluentValidation;
+using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddOpenApi();
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+builder.Services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<TaskService>();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateTaskRequestValidator>();
+
+const string devCorsPolicy = "DevCors";
+builder.Services.AddCors(options =>
+    options.AddPolicy(devCorsPolicy, policy =>
+        policy.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+    app.UseCors(devCorsPolicy);
+}
+
+app.MapTaskEndpoints();
+
+app.Run();
+
+// WebApplicationFactory から参照するための宣言
+public partial class Program;

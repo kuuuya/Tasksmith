@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Backend/" />
+  <Folder Name="/src/Backend/Api/">
+    <Project Path="src/Backend/Api/FableTodo.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Backend/Application/">
+    <Project Path="src/Backend/Application/FableTodo.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/Backend/Domain/">
+    <Project Path="src/Backend/Domain/FableTodo.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Backend/Infrastructure/">
+    <Project Path="src/Backend/Infrastructure/FableTodo.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Backend/" />
+  <Folder Name="/tests/Backend/IntegrationTests/">
+    <Project Path="tests/Backend/IntegrationTests/FableTodo.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Backend/UnitTests/">
+    <Project Path="tests/Backend/UnitTests/FableTodo.UnitTests.csproj" />
+  </Folder>
+</Solution>
