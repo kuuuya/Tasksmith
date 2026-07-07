@@ -21,6 +21,38 @@ public sealed class TaskCreatedActivityLogHandler(IAppDbContext dbContext)
     }
 }
 
+public sealed class TaskUpdatedActivityLogHandler(IAppDbContext dbContext)
+    : IDomainEventHandler<TaskUpdatedEvent>
+{
+    public Task HandleAsync(TaskUpdatedEvent domainEvent, CancellationToken cancellationToken)
+    {
+        dbContext.ActivityLogs.Add(ActivityLog.TaskUpdated(
+            domainEvent.WorkspaceId,
+            domainEvent.TaskId,
+            domainEvent.ActorUserId,
+            domainEvent.NewTitle,
+            domainEvent.OccurredAt));
+
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class TaskDeletedActivityLogHandler(IAppDbContext dbContext)
+    : IDomainEventHandler<TaskDeletedEvent>
+{
+    public Task HandleAsync(TaskDeletedEvent domainEvent, CancellationToken cancellationToken)
+    {
+        dbContext.ActivityLogs.Add(ActivityLog.TaskDeleted(
+            domainEvent.WorkspaceId,
+            domainEvent.TaskId,
+            domainEvent.ActorUserId,
+            domainEvent.Title,
+            domainEvent.OccurredAt));
+
+        return Task.CompletedTask;
+    }
+}
+
 public sealed class TaskStatusChangedActivityLogHandler(IAppDbContext dbContext)
     : IDomainEventHandler<TaskStatusChangedEvent>
 {

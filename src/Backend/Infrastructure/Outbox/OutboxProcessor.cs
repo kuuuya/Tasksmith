@@ -11,7 +11,7 @@ namespace FableTodo.Infrastructure.Outbox;
 /// </summary>
 public sealed class OutboxProcessor(
     AppDbContext dbContext,
-    DomainEventSerializer serializer,
+    DomainEventJsonSerializer serializer,
     DomainEventHandlerInvoker invoker,
     TimeProvider timeProvider,
     ILogger<OutboxProcessor> logger)
@@ -31,7 +31,7 @@ public sealed class OutboxProcessor(
         {
             try
             {
-                var domainEvent = serializer.Deserialize(message);
+                var domainEvent = serializer.Deserialize(message.EventType, message.Payload);
                 await invoker.InvokeHandlersAsync(domainEvent, cancellationToken);
                 message.MarkProcessed(timeProvider.GetUtcNow());
                 processedCount++;

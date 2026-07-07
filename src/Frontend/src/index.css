@@ -460,11 +460,39 @@ body {
 
 .task-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
+}
+
+.task-history {
+  flex-basis: 100%;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.task-history ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.task-history li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.task-history-time {
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .task-item-body {

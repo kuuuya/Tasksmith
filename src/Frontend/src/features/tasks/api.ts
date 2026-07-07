@@ -1,5 +1,12 @@
 import { apiRequest } from '../../shared/api/api-client'
-import type { CreateTaskDto, TaskDto, TaskStatus, UpdateTaskDto } from './types'
+import type {
+  CreateTaskDto,
+  TaskDto,
+  TaskHistoryEntryDto,
+  TaskStatus,
+  UndoResultDto,
+  UpdateTaskDto,
+} from './types'
 
 function tasksPath(workspaceId: string): string {
   return `/api/workspaces/${workspaceId}/tasks`
@@ -29,6 +36,14 @@ export function updateTask(workspaceId: string, id: string, body: UpdateTaskDto)
 
 export function deleteTask(workspaceId: string, id: string): Promise<void> {
   return apiRequest<void>(`${tasksPath(workspaceId)}/${id}`, { method: 'DELETE' })
+}
+
+export function undoTask(workspaceId: string, id: string): Promise<UndoResultDto> {
+  return apiRequest<UndoResultDto>(`${tasksPath(workspaceId)}/${id}/undo`, { method: 'POST' })
+}
+
+export function fetchTaskHistory(workspaceId: string, id: string): Promise<TaskHistoryEntryDto[]> {
+  return apiRequest<TaskHistoryEntryDto[]>(`${tasksPath(workspaceId)}/${id}/history`)
 }
 
 export function changeTaskStatus(

@@ -11,6 +11,10 @@ function describe(activity: ActivityDto): string {
         `${activity.actorDisplayName}が「${activity.taskTitle}」を` +
         `${taskStatusLabels[activity.oldStatus!]} → ${taskStatusLabels[activity.newStatus!]} に変更しました`
       )
+    case 'taskUpdated':
+      return `${activity.actorDisplayName}が「${activity.taskTitle}」を更新しました`
+    case 'taskDeleted':
+      return `${activity.actorDisplayName}が「${activity.taskTitle}」を削除しました`
   }
 }
 

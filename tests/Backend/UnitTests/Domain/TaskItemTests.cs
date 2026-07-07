@@ -87,7 +87,7 @@ public class TaskItemTests
         var task = CreateTask(title: "旧タイトル", description: "旧説明");
         var later = Now.AddHours(1);
 
-        task.UpdateDetails("新タイトル", "新説明", later.AddDays(1), RecurrenceType.None, later);
+        task.UpdateDetails("新タイトル", "新説明", later.AddDays(1), RecurrenceType.None, CreatorId, later);
 
         task.Title.Should().Be("新タイトル");
         task.Description.Should().Be("新説明");
@@ -101,7 +101,7 @@ public class TaskItemTests
     {
         var task = CreateTask();
 
-        var act = () => task.UpdateDetails("タイトル", null, null, RecurrenceType.Weekly, Now.AddHours(1));
+        var act = () => task.UpdateDetails("タイトル", null, null, RecurrenceType.Weekly, CreatorId, Now.AddHours(1));
 
         act.Should().Throw<ArgumentException>();
     }
@@ -112,7 +112,7 @@ public class TaskItemTests
         var task = CreateTask(dueDate: Now.AddDays(1));
         task.MarkReminderSent(Now);
 
-        task.UpdateDetails("タイトル", null, Now.AddDays(2), RecurrenceType.None, Now.AddHours(1));
+        task.UpdateDetails("タイトル", null, Now.AddDays(2), RecurrenceType.None, CreatorId, Now.AddHours(1));
 
         task.ReminderSentAt.Should().BeNull();
     }
@@ -124,7 +124,7 @@ public class TaskItemTests
         var task = CreateTask(dueDate: dueDate);
         task.MarkReminderSent(Now);
 
-        task.UpdateDetails("新タイトル", null, dueDate, RecurrenceType.None, Now.AddHours(1));
+        task.UpdateDetails("新タイトル", null, dueDate, RecurrenceType.None, CreatorId, Now.AddHours(1));
 
         task.ReminderSentAt.Should().Be(Now);
     }
@@ -271,5 +271,98 @@ public class TaskItemTests
         task.ClearDomainEvents();
 
         task.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void UpdateDetails_値を変更_新旧値を持つTaskUpdatedEventが発行される()
+    {
+        var task = CreateTask(title: "旧タイトル", description: "旧説明");
+        task.ClearDomainEvents();
+
+        task.UpdateDetails("新タイトル", "新説明", Now.AddDays(3), RecurrenceType.None, CreatorId, Now.AddHours(1));
+
+        var domainEvent = task.DomainEvents.Should().ContainSingle()
+            .Which.Should().BeOfType<TaskUpdatedEvent>().Subject;
+        domainEvent.OldTitle.Should().Be("旧タイトル");
+        domainEvent.NewTitle.Should().Be("新タイトル");
+        domainEvent.OldDescription.Should().Be("旧説明");
+        domainEvent.NewDescription.Should().Be("新説明");
+        domainEvent.OldDueDate.Should().BeNull();
+        domainEvent.NewDueDate.Should().Be(Now.AddDays(3));
+    }
+
+    [Fact]
+    public void UpdateDetails_変更なし_イベントは発行されない()
+    {
+        var task = CreateTask(title: "タイトル", description: "説明");
+        task.ClearDomainEvents();
+
+        task.UpdateDetails("タイトル", "説明", null, RecurrenceType.None, CreatorId, Now.AddHours(1));
+
+        task.DomainEvents.Should().BeEmpty();
+        task.UpdatedAt.Should().Be(Now);
+    }
+
+    [Fact]
+    public void MarkDeleted_呼び出し_スナップショット付きのTaskDeletedEventが発行される()
+    {
+        var dueDate = Now.AddDays(2);
+        var task = CreateTask(title: "削除対象", description: "説明", dueDate: dueDate, recurrence: RecurrenceType.Weekly);
+        task.TryChangeStatus(TaskStatus.InProgress, CreatorId, Now);
+        task.ClearDomainEvents();
+        var actorId = Guid.NewGuid();
+
+        task.MarkDeleted(actorId, Now.AddHours(1));
+
+        var domainEvent = task.DomainEvents.Should().ContainSingle()
+            .Which.Should().BeOfType<TaskDeletedEvent>().Subject;
+        domainEvent.Title.Should().Be("削除対象");
+        domainEvent.Description.Should().Be("説明");
+        domainEvent.DueDate.Should().Be(dueDate);
+        domainEvent.Recurrence.Should().Be(RecurrenceType.Weekly);
+        domainEvent.Status.Should().Be(TaskStatus.InProgress);
+        domainEvent.CreatedByUserId.Should().Be(CreatorId);
+        domainEvent.ActorUserId.Should().Be(actorId);
+    }
+
+    [Fact]
+    public void RevertStatus_ワークフローで許可されない後退遷移_バイパスして巻き戻せる()
+    {
+        var task = CreateTask();
+        task.TryChangeStatus(TaskStatus.InProgress, CreatorId, Now);
+        task.TryChangeStatus(TaskStatus.InReview, CreatorId, Now);
+        task.TryChangeStatus(TaskStatus.Done, CreatorId, Now);
+        task.ClearDomainEvents();
+
+        // Done → InReview は TaskWorkflow では許可されないが、Undo としては正当 (ADR 0006)
+        task.RevertStatus(TaskStatus.InReview, CreatorId, Now.AddHours(1));
+
+        task.Status.Should().Be(TaskStatus.InReview);
+        var domainEvent = task.DomainEvents.Should().ContainSingle()
+            .Which.Should().BeOfType<TaskStatusChangedEvent>().Subject;
+        domainEvent.OldStatus.Should().Be(TaskStatus.Done);
+        domainEvent.NewStatus.Should().Be(TaskStatus.InReview);
+    }
+
+    [Fact]
+    public void Restore_スナップショットから復元_同じIdと状態を持ちTaskCreatedEventを発行する()
+    {
+        var taskId = Guid.NewGuid();
+        var createdAt = Now.AddDays(-3);
+        var actorId = Guid.NewGuid();
+
+        var restored = TaskItem.Restore(
+            taskId, WorkspaceId, CreatorId,
+            "復元タスク", "説明", Now.AddDays(1), RecurrenceType.Daily, TaskStatus.InReview, createdAt,
+            actorId, Now);
+
+        restored.Id.Should().Be(taskId);
+        restored.Status.Should().Be(TaskStatus.InReview);
+        restored.Recurrence.Should().Be(RecurrenceType.Daily);
+        restored.CreatedAt.Should().Be(createdAt);
+        restored.UpdatedAt.Should().Be(Now);
+        var domainEvent = restored.DomainEvents.Should().ContainSingle()
+            .Which.Should().BeOfType<TaskCreatedEvent>().Subject;
+        domainEvent.ActorUserId.Should().Be(actorId);
     }
 }

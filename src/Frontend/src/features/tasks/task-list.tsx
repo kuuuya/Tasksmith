@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { useChangeTaskStatus, useDeleteTask, useTasks, useUpdateTask } from './hooks'
+import {
+  useChangeTaskStatus,
+  useDeleteTask,
+  useTaskHistory,
+  useTasks,
+  useUndoTask,
+  useUpdateTask,
+} from './hooks'
 import { TaskForm } from './task-form'
 import { toFormValues, toTaskDto, type TaskFormValues } from './task-form-schema'
 import {
@@ -43,9 +50,11 @@ export function TaskList({ workspaceId, filter }: { workspaceId: string; filter:
 
 function TaskListItem({ workspaceId, task }: { workspaceId: string; task: TaskDto }) {
   const [isEditing, setIsEditing] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
   const changeStatus = useChangeTaskStatus(workspaceId)
   const deleteTask = useDeleteTask(workspaceId)
   const updateTask = useUpdateTask(workspaceId)
+  const undoTask = useUndoTask(workspaceId)
 
   const handleUpdate = async (values: TaskFormValues) => {
     await updateTask.mutateAsync({ id: task.id, body: toTaskDto(values) })
@@ -106,9 +115,55 @@ function TaskListItem({ workspaceId, task }: { workspaceId: string; task: TaskDt
       <button type="button" onClick={() => setIsEditing(true)}>
         編集
       </button>
+      <button
+        type="button"
+        title="直前の操作を取り消す"
+        onClick={() => undoTask.mutate(task.id)}
+        disabled={undoTask.isPending}
+      >
+        ↩ 元に戻す
+      </button>
+      <button type="button" onClick={() => setShowHistory((v) => !v)}>
+        履歴
+      </button>
       <button type="button" className="task-item-delete" onClick={() => deleteTask.mutate(task.id)}>
         削除
       </button>
+      {undoTask.isError && <span role="alert">元に戻せませんでした。</span>}
+      {showHistory && <TaskHistoryPanel workspaceId={workspaceId} taskId={task.id} />}
     </li>
+  )
+}
+
+function TaskHistoryPanel({ workspaceId, taskId }: { workspaceId: string; taskId: string }) {
+  const { data: history, isPending, isError } = useTaskHistory(workspaceId, taskId, true)
+
+  if (isPending) {
+    return <div className="task-history">読み込み中...</div>
+  }
+
+  if (isError) {
+    return (
+      <div className="task-history" role="alert">
+        履歴の取得に失敗しました。
+      </div>
+    )
+  }
+
+  return (
+    <div className="task-history">
+      <ul>
+        {history.map((entry) => (
+          <li key={entry.id}>
+            <span className="task-history-summary">
+              {entry.actorDisplayName}: {entry.summary}
+            </span>
+            <span className="task-history-time">
+              {new Date(entry.occurredAt).toLocaleString()}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
