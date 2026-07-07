@@ -12,8 +12,8 @@ import {
 } from './task-utils'
 import type { TaskDto, TaskStatus } from './types'
 
-export function TaskList({ filter }: { filter: TaskFilter }) {
-  const { data: tasks, isPending, isError } = useTasks()
+export function TaskList({ workspaceId, filter }: { workspaceId: string; filter: TaskFilter }) {
+  const { data: tasks, isPending, isError } = useTasks(workspaceId)
 
   if (isPending) {
     return <p>読み込み中...</p>
@@ -35,17 +35,17 @@ export function TaskList({ filter }: { filter: TaskFilter }) {
   return (
     <ul className="task-list">
       {visibleTasks.map((task) => (
-        <TaskListItem key={task.id} task={task} />
+        <TaskListItem key={task.id} workspaceId={workspaceId} task={task} />
       ))}
     </ul>
   )
 }
 
-function TaskListItem({ task }: { task: TaskDto }) {
+function TaskListItem({ workspaceId, task }: { workspaceId: string; task: TaskDto }) {
   const [isEditing, setIsEditing] = useState(false)
-  const changeStatus = useChangeTaskStatus()
-  const deleteTask = useDeleteTask()
-  const updateTask = useUpdateTask()
+  const changeStatus = useChangeTaskStatus(workspaceId)
+  const deleteTask = useDeleteTask(workspaceId)
+  const updateTask = useUpdateTask(workspaceId)
 
   const handleUpdate = async (values: TaskFormValues) => {
     await updateTask.mutateAsync({ id: task.id, body: toTaskDto(values) })

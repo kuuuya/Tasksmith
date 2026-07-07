@@ -1,3 +1,5 @@
+import { clearAuth, loadAuth } from '../auth/auth-storage'
+
 export class ApiError extends Error {
   readonly status: number
 
@@ -9,10 +11,19 @@ export class ApiError extends Error {
 }
 
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    headers: { 'Content-Type': 'application/json' },
-    ...init,
-  })
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  const auth = loadAuth()
+  if (auth !== null) {
+    headers.Authorization = `Bearer ${auth.token}`
+  }
+
+  const response = await fetch(path, { headers, ...init })
+
+  if (response.status === 401 && auth !== null) {
+    // トークン失効。認証情報を破棄してログインへ
+    clearAuth()
+    window.location.assign('/login')
+  }
 
   if (!response.ok) {
     throw new ApiError(response.status, `API request failed: ${response.status} ${path}`)

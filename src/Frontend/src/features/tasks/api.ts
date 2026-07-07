@@ -1,28 +1,42 @@
 import { apiRequest } from '../../shared/api/api-client'
 import type { CreateTaskDto, TaskDto, TaskStatus, UpdateTaskDto } from './types'
 
-export function fetchTasks(): Promise<TaskDto[]> {
-  return apiRequest<TaskDto[]>('/api/tasks')
+function tasksPath(workspaceId: string): string {
+  return `/api/workspaces/${workspaceId}/tasks`
 }
 
-export function fetchTask(id: string): Promise<TaskDto> {
-  return apiRequest<TaskDto>(`/api/tasks/${id}`)
+export function fetchTasks(workspaceId: string): Promise<TaskDto[]> {
+  return apiRequest<TaskDto[]>(tasksPath(workspaceId))
 }
 
-export function createTask(body: CreateTaskDto): Promise<TaskDto> {
-  return apiRequest<TaskDto>('/api/tasks', { method: 'POST', body: JSON.stringify(body) })
+export function fetchTask(workspaceId: string, id: string): Promise<TaskDto> {
+  return apiRequest<TaskDto>(`${tasksPath(workspaceId)}/${id}`)
 }
 
-export function updateTask(id: string, body: UpdateTaskDto): Promise<TaskDto> {
-  return apiRequest<TaskDto>(`/api/tasks/${id}`, { method: 'PUT', body: JSON.stringify(body) })
+export function createTask(workspaceId: string, body: CreateTaskDto): Promise<TaskDto> {
+  return apiRequest<TaskDto>(tasksPath(workspaceId), {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
 }
 
-export function deleteTask(id: string): Promise<void> {
-  return apiRequest<void>(`/api/tasks/${id}`, { method: 'DELETE' })
+export function updateTask(workspaceId: string, id: string, body: UpdateTaskDto): Promise<TaskDto> {
+  return apiRequest<TaskDto>(`${tasksPath(workspaceId)}/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  })
 }
 
-export function changeTaskStatus(id: string, status: TaskStatus): Promise<TaskDto> {
-  return apiRequest<TaskDto>(`/api/tasks/${id}/status`, {
+export function deleteTask(workspaceId: string, id: string): Promise<void> {
+  return apiRequest<void>(`${tasksPath(workspaceId)}/${id}`, { method: 'DELETE' })
+}
+
+export function changeTaskStatus(
+  workspaceId: string,
+  id: string,
+  status: TaskStatus,
+): Promise<TaskDto> {
+  return apiRequest<TaskDto>(`${tasksPath(workspaceId)}/${id}/status`, {
     method: 'POST',
     body: JSON.stringify({ status }),
   })

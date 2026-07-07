@@ -1,4 +1,5 @@
 using FableTodo.Domain.Tasks;
+using FableTodo.Domain.Workspaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -11,6 +12,13 @@ public sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
         builder.ToTable("Tasks");
 
         builder.HasKey(t => t.Id);
+
+        builder.HasIndex(t => t.WorkspaceId);
+
+        builder.HasOne<Workspace>()
+            .WithMany()
+            .HasForeignKey(t => t.WorkspaceId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.Property(t => t.Title)
             .IsRequired()

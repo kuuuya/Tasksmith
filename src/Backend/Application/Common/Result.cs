@@ -4,9 +4,13 @@ public sealed record Error(string Code, string Message)
 {
     public const string NotFoundCode = "NotFound";
     public const string ConflictCode = "Conflict";
+    public const string ForbiddenCode = "Forbidden";
+    public const string UnauthorizedCode = "Unauthorized";
 
     public static Error NotFound(string message) => new(NotFoundCode, message);
     public static Error Conflict(string message) => new(ConflictCode, message);
+    public static Error Forbidden(string message) => new(ForbiddenCode, message);
+    public static Error Unauthorized(string message) => new(UnauthorizedCode, message);
 }
 
 public class Result
