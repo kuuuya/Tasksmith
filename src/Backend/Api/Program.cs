@@ -5,6 +5,7 @@ using FableTodo.Api.BackgroundServices;
 using FableTodo.Api.Endpoints;
 using FableTodo.Application.Abstractions;
 using FableTodo.Application.Activities;
+using FableTodo.Application.Audit;
 using FableTodo.Application.Auth;
 using FableTodo.Application.Common.Events;
 using FableTodo.Application.Notifications;
@@ -42,17 +43,24 @@ builder.Services.AddScoped<ActivityLogService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<IWorkspaceAccess, WorkspaceAccess>();
 
+// 監査ストリームと Undo: 監査は Outbox を通さず同一トランザクションで書く (ADR 0006)
+builder.Services.AddScoped<TaskAuditRecorder>();
+builder.Services.AddScoped<TaskUndoService>();
+builder.Services.AddScoped<TaskHistoryService>();
+
 // ドメインイベント: Outbox へ書き込み、OutboxBackgroundService が非同期にハンドラを実行する (ADR 0005)
 // 同期実行に戻す場合は IDomainEventDispatcher を InlineDomainEventDispatcher に差し替える
 builder.Services.AddScoped<DomainEventHandlerInvoker>();
 builder.Services.AddScoped<IDomainEventDispatcher, OutboxDomainEventDispatcher>();
-builder.Services.AddSingleton<DomainEventSerializer>();
+builder.Services.AddSingleton<DomainEventJsonSerializer>();
 builder.Services.AddScoped<OutboxProcessor>();
 builder.Services.AddHostedService<OutboxBackgroundService>();
 builder.Services.AddScoped<IDomainEventHandler<TaskCreatedEvent>, TaskCreatedActivityLogHandler>();
 builder.Services.AddScoped<IDomainEventHandler<TaskCreatedEvent>, TaskCreatedNotificationHandler>();
 builder.Services.AddScoped<IDomainEventHandler<TaskStatusChangedEvent>, TaskStatusChangedActivityLogHandler>();
 builder.Services.AddScoped<IDomainEventHandler<TaskStatusChangedEvent>, TaskCompletedNotificationHandler>();
+builder.Services.AddScoped<IDomainEventHandler<TaskUpdatedEvent>, TaskUpdatedActivityLogHandler>();
+builder.Services.AddScoped<IDomainEventHandler<TaskDeletedEvent>, TaskDeletedActivityLogHandler>();
 builder.Services.AddScoped<IReminderNotifier, LoggingReminderNotifier>();
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();

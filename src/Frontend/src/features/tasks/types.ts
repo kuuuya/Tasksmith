@@ -21,3 +21,16 @@ export type CreateTaskDto = {
 }
 
 export type UpdateTaskDto = CreateTaskDto
+
+export type UndoResultDto = {
+  undoneEventType: string
+  task: TaskDto | null
+}
+
+export type TaskHistoryEntryDto = {
+  id: number
+  eventType: string
+  actorDisplayName: string
+  summary: string
+  occurredAt: string
+}

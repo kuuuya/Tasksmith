@@ -1,4 +1,5 @@
 using FableTodo.Domain.Activities;
+using FableTodo.Domain.Audit;
 using FableTodo.Domain.Notifications;
 using FableTodo.Domain.Tasks;
 using FableTodo.Domain.Users;
@@ -15,6 +16,7 @@ public interface IAppDbContext
     DbSet<WorkspaceMember> WorkspaceMembers { get; }
     DbSet<ActivityLog> ActivityLogs { get; }
     DbSet<Notification> Notifications { get; }
+    DbSet<TaskAuditEvent> TaskAuditEvents { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

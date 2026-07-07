@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using FableTodo.Application.Audit;
 using FableTodo.Application.Tasks;
 using FluentValidation;
 
@@ -100,6 +101,29 @@ public static class TaskEndpoints
 
             var result = await service.ChangeStatusAsync(
                 workspaceId, id, user.GetUserId(), request, cancellationToken);
+            return result.IsSuccess ? Results.Ok(result.Value) : result.Error!.ToProblem();
+        });
+
+        group.MapPost("/{id:guid}/undo", async (
+            Guid workspaceId,
+            Guid id,
+            ClaimsPrincipal user,
+            TaskUndoService undoService,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await undoService.UndoLastAsync(workspaceId, id, user.GetUserId(), cancellationToken);
+            return result.IsSuccess ? Results.Ok(result.Value) : result.Error!.ToProblem();
+        });
+
+        group.MapGet("/{id:guid}/history", async (
+            Guid workspaceId,
+            Guid id,
+            ClaimsPrincipal user,
+            TaskHistoryService historyService,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await historyService.GetForTaskAsync(
+                workspaceId, id, user.GetUserId(), cancellationToken);
             return result.IsSuccess ? Results.Ok(result.Value) : result.Error!.ToProblem();
         });
 

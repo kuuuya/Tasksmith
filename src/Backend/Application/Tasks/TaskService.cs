@@ -1,4 +1,5 @@
 using FableTodo.Application.Abstractions;
+using FableTodo.Application.Audit;
 using FableTodo.Application.Common;
 using FableTodo.Application.Common.Events;
 using FableTodo.Application.Workspaces;
@@ -11,6 +12,7 @@ namespace FableTodo.Application.Tasks;
 public sealed class TaskService(
     IAppDbContext dbContext,
     IWorkspaceAccess workspaceAccess,
+    TaskAuditRecorder auditRecorder,
     IDomainEventDispatcher eventDispatcher,
     TimeProvider timeProvider)
 {
@@ -88,7 +90,9 @@ public sealed class TaskService(
         }
 
         task.UpdateDetails(
-            request.Title, request.Description, request.DueDate, request.Recurrence, timeProvider.GetUtcNow());
+            request.Title, request.Description, request.DueDate, request.Recurrence,
+            userId, timeProvider.GetUtcNow());
+        await DispatchEventsAsync(task, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Success(TaskResponse.FromEntity(task));
@@ -109,6 +113,8 @@ public sealed class TaskService(
             return Result.Failure(TaskNotFound(id));
         }
 
+        task.MarkDeleted(userId, timeProvider.GetUtcNow());
+        await DispatchEventsAsync(task, cancellationToken);
         dbContext.Tasks.Remove(task);
         await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -155,11 +161,12 @@ public sealed class TaskService(
     }
 
     /// <summary>
-    /// エンティティが溜めたドメインイベントをディスパッチする。
-    /// SaveChanges の前に呼ぶことで、ハンドラの書き込みも同じトランザクションに含める。
+    /// エンティティが溜めたドメインイベントを監査ストリームへ記録し、ディスパッチする。
+    /// SaveChanges の前に呼ぶことで、監査と Outbox の書き込みを同じトランザクションに含める。
     /// </summary>
     private async Task DispatchEventsAsync(Entity entity, CancellationToken cancellationToken)
     {
+        auditRecorder.Record(entity.DomainEvents);
         await eventDispatcher.DispatchAsync(entity.DomainEvents, cancellationToken);
         entity.ClearDomainEvents();
     }

@@ -6,6 +6,8 @@ public enum ActivityAction
 {
     TaskCreated,
     TaskStatusChanged,
+    TaskUpdated,
+    TaskDeleted,
 }
 
 /// <summary>
@@ -37,6 +39,32 @@ public sealed class ActivityLog
             TaskId = taskId,
             ActorUserId = actorUserId,
             Action = ActivityAction.TaskCreated,
+            TaskTitle = taskTitle,
+            OccurredAt = occurredAt,
+        };
+
+    public static ActivityLog TaskUpdated(
+        Guid workspaceId, Guid taskId, Guid actorUserId, string taskTitle, DateTimeOffset occurredAt)
+        => new()
+        {
+            Id = Guid.NewGuid(),
+            WorkspaceId = workspaceId,
+            TaskId = taskId,
+            ActorUserId = actorUserId,
+            Action = ActivityAction.TaskUpdated,
+            TaskTitle = taskTitle,
+            OccurredAt = occurredAt,
+        };
+
+    public static ActivityLog TaskDeleted(
+        Guid workspaceId, Guid taskId, Guid actorUserId, string taskTitle, DateTimeOffset occurredAt)
+        => new()
+        {
+            Id = Guid.NewGuid(),
+            WorkspaceId = workspaceId,
+            TaskId = taskId,
+            ActorUserId = actorUserId,
+            Action = ActivityAction.TaskDeleted,
             TaskTitle = taskTitle,
             OccurredAt = occurredAt,
         };

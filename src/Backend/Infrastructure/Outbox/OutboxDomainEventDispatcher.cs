@@ -11,13 +11,16 @@ namespace FableTodo.Infrastructure.Outbox;
 /// </summary>
 public sealed class OutboxDomainEventDispatcher(
     AppDbContext dbContext,
-    DomainEventSerializer serializer) : IDomainEventDispatcher
+    DomainEventJsonSerializer serializer) : IDomainEventDispatcher
 {
     public Task DispatchAsync(IReadOnlyList<IDomainEvent> domainEvents, CancellationToken cancellationToken)
     {
         foreach (var domainEvent in domainEvents)
         {
-            dbContext.OutboxMessages.Add(serializer.ToOutboxMessage(domainEvent));
+            dbContext.OutboxMessages.Add(OutboxMessage.Create(
+                serializer.GetEventTypeName(domainEvent),
+                serializer.Serialize(domainEvent),
+                domainEvent.OccurredAt));
         }
 
         return Task.CompletedTask;

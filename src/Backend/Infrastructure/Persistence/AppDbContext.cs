@@ -1,5 +1,6 @@
 using FableTodo.Application.Abstractions;
 using FableTodo.Domain.Activities;
+using FableTodo.Domain.Audit;
 using FableTodo.Domain.Notifications;
 using FableTodo.Domain.Tasks;
 using FableTodo.Domain.Users;
@@ -18,6 +19,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<WorkspaceMember> WorkspaceMembers => Set<WorkspaceMember>();
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<TaskAuditEvent> TaskAuditEvents => Set<TaskAuditEvent>();
 
     // Outbox は永続化の実装詳細のため IAppDbContext には公開しない (ADR 0005)
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
