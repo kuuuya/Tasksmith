@@ -3,9 +3,17 @@ using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
 
 namespace FableTodo.Application.Tasks;
 
-public sealed record CreateTaskRequest(string Title, string? Description, DateTimeOffset? DueDate);
+public sealed record CreateTaskRequest(
+    string Title,
+    string? Description,
+    DateTimeOffset? DueDate,
+    RecurrenceType Recurrence = RecurrenceType.None);
 
-public sealed record UpdateTaskRequest(string Title, string? Description, DateTimeOffset? DueDate);
+public sealed record UpdateTaskRequest(
+    string Title,
+    string? Description,
+    DateTimeOffset? DueDate,
+    RecurrenceType Recurrence = RecurrenceType.None);
 
 public sealed record ChangeTaskStatusRequest(TaskStatus Status);
 
@@ -15,6 +23,7 @@ public sealed record TaskResponse(
     string? Description,
     DateTimeOffset? DueDate,
     TaskStatus Status,
+    RecurrenceType Recurrence,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt)
 {
@@ -24,6 +33,7 @@ public sealed record TaskResponse(
         task.Description,
         task.DueDate,
         task.Status,
+        task.Recurrence,
         task.CreatedAt,
         task.UpdatedAt);
 }

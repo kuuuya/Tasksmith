@@ -6,6 +6,7 @@ import {
   allowedTransitions,
   filterTasks,
   isOverdue,
+  recurrenceLabels,
   taskStatusLabels,
   type TaskFilter,
 } from './task-utils'
@@ -78,6 +79,9 @@ function TaskListItem({ task }: { task: TaskDto }) {
         {task.description && <span className="task-item-description">{task.description}</span>}
         {changeStatus.isError && <span role="alert">状態を変更できませんでした。</span>}
       </span>
+      {task.recurrence !== 'none' && (
+        <span className="task-item-recurrence">🔁 {recurrenceLabels[task.recurrence]}</span>
+      )}
       {overdue && <span className="task-item-overdue-badge">期限切れ</span>}
       {task.dueDate && (
         <span className={overdue ? 'task-item-due task-item-due-overdue' : 'task-item-due'}>

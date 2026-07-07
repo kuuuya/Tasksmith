@@ -30,7 +30,8 @@ public sealed class TaskService(IAppDbContext dbContext, TimeProvider timeProvid
 
     public async Task<TaskResponse> CreateAsync(CreateTaskRequest request, CancellationToken cancellationToken)
     {
-        var task = TaskItem.Create(request.Title, request.Description, request.DueDate, timeProvider.GetUtcNow());
+        var task = TaskItem.Create(
+            request.Title, request.Description, request.DueDate, request.Recurrence, timeProvider.GetUtcNow());
 
         dbContext.Tasks.Add(task);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -46,7 +47,8 @@ public sealed class TaskService(IAppDbContext dbContext, TimeProvider timeProvid
             return Result.Failure<TaskResponse>(TaskNotFound(id));
         }
 
-        task.UpdateDetails(request.Title, request.Description, request.DueDate, timeProvider.GetUtcNow());
+        task.UpdateDetails(
+            request.Title, request.Description, request.DueDate, request.Recurrence, timeProvider.GetUtcNow());
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Success(TaskResponse.FromEntity(task));
@@ -77,10 +79,21 @@ public sealed class TaskService(IAppDbContext dbContext, TimeProvider timeProvid
             return Result.Failure<TaskResponse>(TaskNotFound(id));
         }
 
-        if (!task.TryChangeStatus(request.Status, timeProvider.GetUtcNow()))
+        var now = timeProvider.GetUtcNow();
+        if (!task.TryChangeStatus(request.Status, now))
         {
             return Result.Failure<TaskResponse>(
                 Error.Conflict($"Cannot transition task from '{task.Status}' to '{request.Status}'."));
+        }
+
+        // 繰り返しタスクは完了時に次回分を生成する (ADR 0003)
+        if (request.Status == Domain.Tasks.TaskStatus.Done)
+        {
+            var nextOccurrence = task.CreateNextOccurrence(now);
+            if (nextOccurrence is not null)
+            {
+                dbContext.Tasks.Add(nextOccurrence);
+            }
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

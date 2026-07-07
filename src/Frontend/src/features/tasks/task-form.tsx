@@ -10,7 +10,7 @@ type TaskFormProps = {
   onCancel?: () => void
 }
 
-const emptyValues: TaskFormValues = { title: '', description: '', dueDate: '' }
+const emptyValues: TaskFormValues = { title: '', description: '', dueDate: '', recurrence: 'none' }
 
 export function TaskForm({
   onSubmit,
@@ -53,6 +53,17 @@ export function TaskForm({
       <div className="task-form-field">
         <label htmlFor={`${fieldId}-due-date`}>期限</label>
         <input id={`${fieldId}-due-date`} type="date" {...register('dueDate')} />
+        {errors.dueDate && <p role="alert">{errors.dueDate.message}</p>}
+      </div>
+
+      <div className="task-form-field">
+        <label htmlFor={`${fieldId}-recurrence`}>繰り返し</label>
+        <select id={`${fieldId}-recurrence`} {...register('recurrence')}>
+          <option value="none">なし</option>
+          <option value="daily">毎日</option>
+          <option value="weekly">毎週</option>
+          <option value="monthly">毎月</option>
+        </select>
       </div>
 
       <div className="task-form-actions">

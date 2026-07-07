@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FableTodo.Application.Tasks;
+using FableTodo.Domain.Tasks;
 using FluentAssertions;
 using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
 
@@ -147,6 +148,53 @@ public class TasksApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
             $"/api/tasks/{created.Id}/status", new { status = "unknown" }, JsonOptions);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task PostTasks_繰り返しありで期限なし_400を返す()
+    {
+        var request = new CreateTaskRequest("繰り返し", null, null, RecurrenceType.Weekly);
+
+        var response = await _client.PostAsJsonAsync("/api/tasks", request, JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task ChangeStatus_繰り返しタスクを完了_次回タスクが生成される()
+    {
+        var dueDate = new DateTimeOffset(2026, 7, 10, 0, 0, 0, TimeSpan.Zero);
+        var createResponse = await _client.PostAsJsonAsync(
+            "/api/tasks", new CreateTaskRequest("週次レビュー", null, dueDate, RecurrenceType.Weekly), JsonOptions);
+        var created = (await createResponse.Content.ReadFromJsonAsync<TaskResponse>(JsonOptions))!;
+
+        foreach (var next in new[] { TaskStatus.InProgress, TaskStatus.InReview, TaskStatus.Done })
+        {
+            (await ChangeStatusAsync(created.Id, next)).EnsureSuccessStatusCode();
+        }
+
+        var tasks = await _client.GetFromJsonAsync<List<TaskResponse>>("/api/tasks", JsonOptions);
+        var occurrences = tasks!.Where(t => t.Title == "週次レビュー").ToList();
+        occurrences.Should().HaveCount(2);
+
+        var nextOccurrence = occurrences.Single(t => t.Id != created.Id);
+        nextOccurrence.Status.Should().Be(TaskStatus.Todo);
+        nextOccurrence.DueDate.Should().Be(dueDate.AddDays(7));
+        nextOccurrence.Recurrence.Should().Be(RecurrenceType.Weekly);
+    }
+
+    [Fact]
+    public async Task ChangeStatus_繰り返しなしのタスクを完了_次回タスクは生成されない()
+    {
+        var created = await CreateTaskAsync("単発タスク");
+
+        foreach (var next in new[] { TaskStatus.InProgress, TaskStatus.InReview, TaskStatus.Done })
+        {
+            (await ChangeStatusAsync(created.Id, next)).EnsureSuccessStatusCode();
+        }
+
+        var tasks = await _client.GetFromJsonAsync<List<TaskResponse>>("/api/tasks", JsonOptions);
+        tasks!.Where(t => t.Title == "単発タスク").Should().HaveCount(1);
     }
 
     [Fact]

@@ -10,6 +10,8 @@ public sealed class TaskItem
     public string? Description { get; private set; }
     public DateTimeOffset? DueDate { get; private set; }
     public TaskStatus Status { get; private set; }
+    public RecurrenceType Recurrence { get; private set; }
+    public DateTimeOffset? ReminderSentAt { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
 
@@ -18,8 +20,15 @@ public sealed class TaskItem
         // EF Core 用
     }
 
-    public static TaskItem Create(string title, string? description, DateTimeOffset? dueDate, DateTimeOffset now)
+    public static TaskItem Create(
+        string title,
+        string? description,
+        DateTimeOffset? dueDate,
+        RecurrenceType recurrence,
+        DateTimeOffset now)
     {
+        ValidateRecurrence(recurrence, dueDate);
+
         return new TaskItem
         {
             Id = Guid.NewGuid(),
@@ -27,16 +36,33 @@ public sealed class TaskItem
             Description = ValidateDescription(description),
             DueDate = dueDate?.ToUniversalTime(),
             Status = TaskStatus.Todo,
+            Recurrence = recurrence,
+            ReminderSentAt = null,
             CreatedAt = now,
             UpdatedAt = now,
         };
     }
 
-    public void UpdateDetails(string title, string? description, DateTimeOffset? dueDate, DateTimeOffset now)
+    public void UpdateDetails(
+        string title,
+        string? description,
+        DateTimeOffset? dueDate,
+        RecurrenceType recurrence,
+        DateTimeOffset now)
     {
+        ValidateRecurrence(recurrence, dueDate);
+
+        var newDueDate = dueDate?.ToUniversalTime();
+        if (newDueDate != DueDate)
+        {
+            // 期限が変わったら改めてリマインド対象にする
+            ReminderSentAt = null;
+        }
+
         Title = ValidateTitle(title);
         Description = ValidateDescription(description);
-        DueDate = dueDate?.ToUniversalTime();
+        DueDate = newDueDate;
+        Recurrence = recurrence;
         UpdatedAt = now;
     }
 
@@ -53,6 +79,41 @@ public sealed class TaskItem
         Status = newStatus;
         UpdatedAt = now;
         return true;
+    }
+
+    /// <summary>
+    /// 繰り返しタスクの次回分を生成する。繰り返しなしの場合は null を返す。
+    /// 永続化は呼び出し側 (Application Service) の責務 (ADR 0003)。
+    /// </summary>
+    public TaskItem? CreateNextOccurrence(DateTimeOffset now)
+    {
+        if (Recurrence == RecurrenceType.None || DueDate is null)
+        {
+            return null;
+        }
+
+        var nextDueDate = Recurrence switch
+        {
+            RecurrenceType.Daily => DueDate.Value.AddDays(1),
+            RecurrenceType.Weekly => DueDate.Value.AddDays(7),
+            RecurrenceType.Monthly => DueDate.Value.AddMonths(1),
+            _ => throw new InvalidOperationException($"Unknown recurrence type: {Recurrence}"),
+        };
+
+        return Create(Title, Description, nextDueDate, Recurrence, now);
+    }
+
+    public void MarkReminderSent(DateTimeOffset now)
+    {
+        ReminderSentAt = now;
+    }
+
+    private static void ValidateRecurrence(RecurrenceType recurrence, DateTimeOffset? dueDate)
+    {
+        if (recurrence != RecurrenceType.None && dueDate is null)
+        {
+            throw new ArgumentException("Recurring tasks require a due date.", nameof(dueDate));
+        }
     }
 
     private static string ValidateTitle(string title)

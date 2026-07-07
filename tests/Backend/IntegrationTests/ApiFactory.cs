@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 
 namespace FableTodo.IntegrationTests;
 
@@ -27,6 +28,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.RemoveAll(typeof(AppDbContext));
 
             services.AddDbContext<AppDbContext>(options => options.UseSqlite(_connection));
+
+            // テストでは定期実行を無効化し、ReminderService を直接テストする (ADR 0003)
+            services.RemoveAll(typeof(IHostedService));
         });
     }
 

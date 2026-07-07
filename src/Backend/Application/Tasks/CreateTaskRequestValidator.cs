@@ -13,5 +13,12 @@ public sealed class CreateTaskRequestValidator : AbstractValidator<CreateTaskReq
 
         RuleFor(x => x.Description)
             .MaximumLength(TaskItem.DescriptionMaxLength);
+
+        RuleFor(x => x.Recurrence).IsInEnum();
+
+        RuleFor(x => x.DueDate)
+            .NotNull()
+            .When(x => x.Recurrence != RecurrenceType.None)
+            .WithMessage("Recurring tasks require a due date.");
     }
 }
