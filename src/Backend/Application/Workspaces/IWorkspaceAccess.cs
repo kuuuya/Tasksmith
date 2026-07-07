@@ -7,4 +7,6 @@ namespace FableTodo.Application.Workspaces;
 public interface IWorkspaceAccess
 {
     Task<bool> IsMemberAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Guid>> GetMemberUserIdsAsync(Guid workspaceId, CancellationToken cancellationToken);
 }

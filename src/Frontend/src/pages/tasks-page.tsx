@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { ActivityPanel } from '../features/activities/activity-panel'
+import { NotificationsMenu } from '../features/notifications/notifications-menu'
 import { useCreateTask } from '../features/tasks/hooks'
 import { TaskForm } from '../features/tasks/task-form'
 import { toTaskDto, type TaskFormValues } from '../features/tasks/task-form-schema'
@@ -25,6 +27,7 @@ export function TasksPage() {
     () => localStorage.getItem(selectedWorkspaceKey),
   )
   const [showMembers, setShowMembers] = useState(false)
+  const [showActivities, setShowActivities] = useState(false)
 
   // 選択中のワークスペースが一覧に存在しなければ先頭を選ぶ
   const workspace: WorkspaceDto | undefined =
@@ -53,6 +56,7 @@ export function TasksPage() {
       <header className="app-header">
         <h1>FableTodo</h1>
         <div className="app-header-user">
+          <NotificationsMenu />
           <span>{auth?.user.displayName}</span>
           <button type="button" onClick={signOut}>
             ログアウト
@@ -66,11 +70,17 @@ export function TasksPage() {
           selectedId={workspace.id}
           onSelect={setSelectedId}
         />
-        <button type="button" onClick={() => setShowMembers((v) => !v)}>
-          {showMembers ? 'メンバーを隠す' : 'メンバー'}
-        </button>
+        <div className="workspace-bar-actions">
+          <button type="button" onClick={() => setShowActivities((v) => !v)}>
+            {showActivities ? '履歴を隠す' : '履歴'}
+          </button>
+          <button type="button" onClick={() => setShowMembers((v) => !v)}>
+            {showMembers ? 'メンバーを隠す' : 'メンバー'}
+          </button>
+        </div>
       </div>
 
+      {showActivities && <ActivityPanel workspaceId={workspace.id} />}
       {showMembers && (
         <MembersPanel workspaceId={workspace.id} isOwner={workspace.myRole === 'owner'} />
       )}

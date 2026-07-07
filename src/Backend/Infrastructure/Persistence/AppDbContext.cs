@@ -1,4 +1,6 @@
 using FableTodo.Application.Abstractions;
+using FableTodo.Domain.Activities;
+using FableTodo.Domain.Notifications;
 using FableTodo.Domain.Tasks;
 using FableTodo.Domain.Users;
 using FableTodo.Domain.Workspaces;
@@ -13,6 +15,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<User> Users => Set<User>();
     public DbSet<Workspace> Workspaces => Set<Workspace>();
     public DbSet<WorkspaceMember> WorkspaceMembers => Set<WorkspaceMember>();
+    public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

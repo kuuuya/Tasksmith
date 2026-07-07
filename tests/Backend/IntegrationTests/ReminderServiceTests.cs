@@ -83,9 +83,9 @@ public sealed class ReminderServiceTests : IAsyncLifetime
     public async Task SendDueReminders_完了済みのタスク_通知されない()
     {
         var task = await AddTaskAsync("完了済み", dueDate: Now.AddHours(3));
-        task.TryChangeStatus(TaskStatus.InProgress, Now);
-        task.TryChangeStatus(TaskStatus.InReview, Now);
-        task.TryChangeStatus(TaskStatus.Done, Now);
+        task.TryChangeStatus(TaskStatus.InProgress, _userId, Now);
+        task.TryChangeStatus(TaskStatus.InReview, _userId, Now);
+        task.TryChangeStatus(TaskStatus.Done, _userId, Now);
         await _dbContext.SaveChangesAsync(CancellationToken.None);
 
         var sentCount = await _service.SendDueRemindersAsync(CancellationToken.None);

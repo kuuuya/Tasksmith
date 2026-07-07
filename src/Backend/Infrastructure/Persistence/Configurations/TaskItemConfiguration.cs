@@ -13,6 +13,9 @@ public sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
 
         builder.HasKey(t => t.Id);
 
+        // ドメインイベントは永続化しない
+        builder.Ignore(t => t.DomainEvents);
+
         builder.HasIndex(t => t.WorkspaceId);
 
         builder.HasOne<Workspace>()

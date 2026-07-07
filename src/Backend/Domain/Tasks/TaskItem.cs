@@ -1,6 +1,8 @@
+using FableTodo.Domain.Common;
+
 namespace FableTodo.Domain.Tasks;
 
-public sealed class TaskItem
+public sealed class TaskItem : Entity
 {
     public const int TitleMaxLength = 200;
     public const int DescriptionMaxLength = 2000;
@@ -33,7 +35,7 @@ public sealed class TaskItem
     {
         ValidateRecurrence(recurrence, dueDate);
 
-        return new TaskItem
+        var task = new TaskItem
         {
             Id = Guid.NewGuid(),
             WorkspaceId = workspaceId,
@@ -47,6 +49,9 @@ public sealed class TaskItem
             CreatedAt = now,
             UpdatedAt = now,
         };
+
+        task.RaiseDomainEvent(new TaskCreatedEvent(task.Id, workspaceId, createdByUserId, task.Title, now));
+        return task;
     }
 
     public void UpdateDetails(
@@ -75,15 +80,19 @@ public sealed class TaskItem
     /// <summary>
     /// 状態を遷移させる。ワークフロー上許可されない遷移の場合は false を返し、状態を変えない。
     /// </summary>
-    public bool TryChangeStatus(TaskStatus newStatus, DateTimeOffset now)
+    public bool TryChangeStatus(TaskStatus newStatus, Guid actorUserId, DateTimeOffset now)
     {
         if (!TaskWorkflow.CanTransition(Status, newStatus))
         {
             return false;
         }
 
+        var oldStatus = Status;
         Status = newStatus;
         UpdatedAt = now;
+
+        RaiseDomainEvent(new TaskStatusChangedEvent(
+            Id, WorkspaceId, actorUserId, Title, oldStatus, newStatus, now));
         return true;
     }
 
