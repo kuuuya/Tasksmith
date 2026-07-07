@@ -19,6 +19,7 @@ public class ActivityAndNotificationTests(ApiFactory factory) : IClassFixture<Ap
         var (client, _, workspaceId) = await factory.RegisterUserAsync("アリス");
 
         await CreateTaskAsync(client, workspaceId, "ログ確認タスク");
+        await factory.ProcessOutboxAsync();
 
         var activities = await client.GetFromJsonAsync<List<ActivityLogResponse>>(
             $"/api/workspaces/{workspaceId}/activities", JsonOptions);
@@ -34,6 +35,7 @@ public class ActivityAndNotificationTests(ApiFactory factory) : IClassFixture<Ap
         var task = await CreateTaskAsync(client, workspaceId, "遷移ログタスク");
 
         await ChangeStatusAsync(client, workspaceId, task.Id, TaskStatus.InProgress);
+        await factory.ProcessOutboxAsync();
 
         var activities = await client.GetFromJsonAsync<List<ActivityLogResponse>>(
             $"/api/workspaces/{workspaceId}/activities", JsonOptions);
@@ -52,6 +54,7 @@ public class ActivityAndNotificationTests(ApiFactory factory) : IClassFixture<Ap
             $"/api/workspaces/{workspaceId}/members", new AddMemberRequest(memberAuth.Email), JsonOptions);
 
         await CreateTaskAsync(ownerClient, workspaceId, "通知確認タスク");
+        await factory.ProcessOutboxAsync();
 
         var memberNotifications = await memberClient.GetFromJsonAsync<List<NotificationResponse>>(
             "/api/notifications", JsonOptions);
@@ -77,6 +80,7 @@ public class ActivityAndNotificationTests(ApiFactory factory) : IClassFixture<Ap
             await ChangeStatusAsync(ownerClient, workspaceId, task.Id, next);
         }
 
+        await factory.ProcessOutboxAsync();
         var notifications = await memberClient.GetFromJsonAsync<List<NotificationResponse>>(
             "/api/notifications", JsonOptions);
         notifications.Should().ContainSingle(n => n.Message == "アリスが「完了通知タスク」を完了にしました");
@@ -92,6 +96,7 @@ public class ActivityAndNotificationTests(ApiFactory factory) : IClassFixture<Ap
         await ownerClient.PostAsJsonAsync(
             $"/api/workspaces/{workspaceId}/members", new AddMemberRequest(memberAuth.Email), JsonOptions);
         await CreateTaskAsync(ownerClient, workspaceId, "既読テスト");
+        await factory.ProcessOutboxAsync();
         var notification = (await memberClient.GetFromJsonAsync<List<NotificationResponse>>(
             "/api/notifications", JsonOptions))!.Single(n => n.Message.Contains("既読テスト"));
 
@@ -112,6 +117,7 @@ public class ActivityAndNotificationTests(ApiFactory factory) : IClassFixture<Ap
         await ownerClient.PostAsJsonAsync(
             $"/api/workspaces/{workspaceId}/members", new AddMemberRequest(memberAuth.Email), JsonOptions);
         await CreateTaskAsync(ownerClient, workspaceId, "他人の通知");
+        await factory.ProcessOutboxAsync();
         var notification = (await memberClient.GetFromJsonAsync<List<NotificationResponse>>(
             "/api/notifications", JsonOptions))!.Single(n => n.Message.Contains("他人の通知"));
 

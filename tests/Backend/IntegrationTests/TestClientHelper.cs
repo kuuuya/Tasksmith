@@ -4,6 +4,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using FableTodo.Application.Auth;
 using FableTodo.Application.Workspaces;
+using FableTodo.Infrastructure.Outbox;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FableTodo.IntegrationTests;
 
@@ -31,5 +33,16 @@ public static class TestClientHelper
 
         var workspaces = await client.GetFromJsonAsync<List<WorkspaceResponse>>("/api/workspaces", JsonOptions);
         return (client, auth, workspaces![0].Id);
+    }
+
+    /// <summary>
+    /// テストでは OutboxBackgroundService を無効化しているため、
+    /// Outbox の処理はこのヘルパーで明示的に実行する (ADR 0005)。
+    /// </summary>
+    public static async Task<int> ProcessOutboxAsync(this ApiFactory factory)
+    {
+        using var scope = factory.Services.CreateScope();
+        var processor = scope.ServiceProvider.GetRequiredService<OutboxProcessor>();
+        return await processor.ProcessPendingAsync(CancellationToken.None);
     }
 }
