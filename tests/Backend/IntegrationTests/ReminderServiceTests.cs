@@ -17,6 +17,8 @@ public sealed class ReminderServiceTests : IAsyncLifetime
     private AppDbContext _dbContext = null!;
     private RecordingNotifier _notifier = null!;
     private ReminderService _service = null!;
+    private Guid _workspaceId;
+    private Guid _userId;
 
     public async Task InitializeAsync()
     {
@@ -24,6 +26,15 @@ public sealed class ReminderServiceTests : IAsyncLifetime
         _dbContext = new AppDbContext(
             new DbContextOptionsBuilder<AppDbContext>().UseSqlite(_connection).Options);
         await _dbContext.Database.EnsureCreatedAsync();
+
+        // タスクの FK 制約を満たすためのユーザーとワークスペース
+        var user = FableTodo.Domain.Users.User.Create("reminder@example.com", "テスト", "hash", Now.AddDays(-3));
+        var workspace = FableTodo.Domain.Workspaces.Workspace.Create("テスト", user.Id, Now.AddDays(-3));
+        _dbContext.Users.Add(user);
+        _dbContext.Workspaces.Add(workspace);
+        await _dbContext.SaveChangesAsync(CancellationToken.None);
+        _userId = user.Id;
+        _workspaceId = workspace.Id;
 
         _notifier = new RecordingNotifier();
         _service = new ReminderService(_dbContext, _notifier, new FixedTimeProvider(Now));
@@ -107,7 +118,7 @@ public sealed class ReminderServiceTests : IAsyncLifetime
 
     private async Task<TaskItem> AddTaskAsync(string title, DateTimeOffset? dueDate)
     {
-        var task = TaskItem.Create(title, null, dueDate, RecurrenceType.None, Now.AddDays(-2));
+        var task = TaskItem.Create(_workspaceId, _userId, title, null, dueDate, RecurrenceType.None, Now.AddDays(-2));
         _dbContext.Tasks.Add(task);
         await _dbContext.SaveChangesAsync(CancellationToken.None);
         return task;

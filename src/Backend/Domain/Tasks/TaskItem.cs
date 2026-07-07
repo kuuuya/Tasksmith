@@ -6,6 +6,8 @@ public sealed class TaskItem
     public const int DescriptionMaxLength = 2000;
 
     public Guid Id { get; private set; }
+    public Guid WorkspaceId { get; private set; }
+    public Guid CreatedByUserId { get; private set; }
     public string Title { get; private set; } = null!;
     public string? Description { get; private set; }
     public DateTimeOffset? DueDate { get; private set; }
@@ -21,6 +23,8 @@ public sealed class TaskItem
     }
 
     public static TaskItem Create(
+        Guid workspaceId,
+        Guid createdByUserId,
         string title,
         string? description,
         DateTimeOffset? dueDate,
@@ -32,6 +36,8 @@ public sealed class TaskItem
         return new TaskItem
         {
             Id = Guid.NewGuid(),
+            WorkspaceId = workspaceId,
+            CreatedByUserId = createdByUserId,
             Title = ValidateTitle(title),
             Description = ValidateDescription(description),
             DueDate = dueDate?.ToUniversalTime(),
@@ -100,7 +106,7 @@ public sealed class TaskItem
             _ => throw new InvalidOperationException($"Unknown recurrence type: {Recurrence}"),
         };
 
-        return Create(Title, Description, nextDueDate, Recurrence, now);
+        return Create(WorkspaceId, CreatedByUserId, Title, Description, nextDueDate, Recurrence, now);
     }
 
     public void MarkReminderSent(DateTimeOffset now)

@@ -1,4 +1,4 @@
-using FableTodo.Application.Common;
+using System.Security.Claims;
 using FableTodo.Application.Tasks;
 using FluentValidation;
 
@@ -8,19 +8,35 @@ public static class TaskEndpoints
 {
     public static IEndpointRouteBuilder MapTaskEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/tasks").WithTags("Tasks");
+        var group = app.MapGroup("/api/workspaces/{workspaceId:guid}/tasks")
+            .WithTags("Tasks")
+            .RequireAuthorization();
 
-        group.MapGet("/", async (TaskService service, CancellationToken cancellationToken) =>
-            Results.Ok(await service.GetAllAsync(cancellationToken)));
-
-        group.MapGet("/{id:guid}", async (Guid id, TaskService service, CancellationToken cancellationToken) =>
+        group.MapGet("/", async (
+            Guid workspaceId,
+            ClaimsPrincipal user,
+            TaskService service,
+            CancellationToken cancellationToken) =>
         {
-            var result = await service.GetByIdAsync(id, cancellationToken);
-            return result.IsSuccess ? Results.Ok(result.Value) : Results.NotFound();
+            var result = await service.GetAllAsync(workspaceId, user.GetUserId(), cancellationToken);
+            return result.IsSuccess ? Results.Ok(result.Value) : result.Error!.ToProblem();
+        });
+
+        group.MapGet("/{id:guid}", async (
+            Guid workspaceId,
+            Guid id,
+            ClaimsPrincipal user,
+            TaskService service,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetByIdAsync(workspaceId, id, user.GetUserId(), cancellationToken);
+            return result.IsSuccess ? Results.Ok(result.Value) : result.Error!.ToProblem();
         });
 
         group.MapPost("/", async (
+            Guid workspaceId,
             CreateTaskRequest request,
+            ClaimsPrincipal user,
             IValidator<CreateTaskRequest> validator,
             TaskService service,
             CancellationToken cancellationToken) =>
@@ -31,13 +47,17 @@ public static class TaskEndpoints
                 return Results.ValidationProblem(validation.ToDictionary());
             }
 
-            var response = await service.CreateAsync(request, cancellationToken);
-            return Results.Created($"/api/tasks/{response.Id}", response);
+            var result = await service.CreateAsync(workspaceId, user.GetUserId(), request, cancellationToken);
+            return result.IsSuccess
+                ? Results.Created($"/api/workspaces/{workspaceId}/tasks/{result.Value.Id}", result.Value)
+                : result.Error!.ToProblem();
         });
 
         group.MapPut("/{id:guid}", async (
+            Guid workspaceId,
             Guid id,
             UpdateTaskRequest request,
+            ClaimsPrincipal user,
             IValidator<UpdateTaskRequest> validator,
             TaskService service,
             CancellationToken cancellationToken) =>
@@ -48,19 +68,26 @@ public static class TaskEndpoints
                 return Results.ValidationProblem(validation.ToDictionary());
             }
 
-            var result = await service.UpdateAsync(id, request, cancellationToken);
-            return result.IsSuccess ? Results.Ok(result.Value) : Results.NotFound();
+            var result = await service.UpdateAsync(workspaceId, id, user.GetUserId(), request, cancellationToken);
+            return result.IsSuccess ? Results.Ok(result.Value) : result.Error!.ToProblem();
         });
 
-        group.MapDelete("/{id:guid}", async (Guid id, TaskService service, CancellationToken cancellationToken) =>
+        group.MapDelete("/{id:guid}", async (
+            Guid workspaceId,
+            Guid id,
+            ClaimsPrincipal user,
+            TaskService service,
+            CancellationToken cancellationToken) =>
         {
-            var result = await service.DeleteAsync(id, cancellationToken);
-            return result.IsSuccess ? Results.NoContent() : Results.NotFound();
+            var result = await service.DeleteAsync(workspaceId, id, user.GetUserId(), cancellationToken);
+            return result.IsSuccess ? Results.NoContent() : result.Error!.ToProblem();
         });
 
         group.MapPost("/{id:guid}/status", async (
+            Guid workspaceId,
             Guid id,
             ChangeTaskStatusRequest request,
+            ClaimsPrincipal user,
             IValidator<ChangeTaskStatusRequest> validator,
             TaskService service,
             CancellationToken cancellationToken) =>
@@ -71,15 +98,9 @@ public static class TaskEndpoints
                 return Results.ValidationProblem(validation.ToDictionary());
             }
 
-            var result = await service.ChangeStatusAsync(id, request, cancellationToken);
-            if (result.IsSuccess)
-            {
-                return Results.Ok(result.Value);
-            }
-
-            return result.Error!.Code == Error.ConflictCode
-                ? Results.Problem(statusCode: StatusCodes.Status409Conflict, detail: result.Error.Message)
-                : Results.NotFound();
+            var result = await service.ChangeStatusAsync(
+                workspaceId, id, user.GetUserId(), request, cancellationToken);
+            return result.IsSuccess ? Results.Ok(result.Value) : result.Error!.ToProblem();
         });
 
         return app;

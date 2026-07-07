@@ -1,13 +1,19 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FableTodo.Api.BackgroundServices;
 using FableTodo.Api.Endpoints;
 using FableTodo.Application.Abstractions;
+using FableTodo.Application.Auth;
 using FableTodo.Application.Tasks;
+using FableTodo.Application.Workspaces;
+using FableTodo.Infrastructure.Auth;
 using FableTodo.Infrastructure.Notifications;
 using FableTodo.Infrastructure.Persistence;
 using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,9 +31,35 @@ builder.Services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbConte
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<TaskService>();
 builder.Services.AddScoped<ReminderService>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<WorkspaceService>();
+builder.Services.AddScoped<IWorkspaceAccess, WorkspaceAccess>();
 builder.Services.AddScoped<IReminderNotifier, LoggingReminderNotifier>();
+builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddHostedService<ReminderBackgroundService>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateTaskRequestValidator>();
+
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
+var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+    ?? throw new InvalidOperationException("Jwt configuration section is missing.");
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = jwtOptions.Issuer,
+            ValidAudience = jwtOptions.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SigningKey)),
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+        };
+    });
+builder.Services.AddAuthorization();
 
 const string devCorsPolicy = "DevCors";
 builder.Services.AddCors(options =>
@@ -43,6 +75,11 @@ if (app.Environment.IsDevelopment())
     app.UseCors(devCorsPolicy);
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapAuthEndpoints();
+app.MapWorkspaceEndpoints();
 app.MapTaskEndpoints();
 
 app.Run();

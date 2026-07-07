@@ -7,22 +7,27 @@ namespace FableTodo.UnitTests.Domain;
 public class TaskItemTests
 {
     private static readonly DateTimeOffset Now = new(2026, 7, 7, 12, 0, 0, TimeSpan.Zero);
+    private static readonly Guid WorkspaceId = Guid.NewGuid();
+    private static readonly Guid CreatorId = Guid.NewGuid();
 
     private static TaskItem CreateTask(
         string title = "タイトル",
         string? description = null,
         DateTimeOffset? dueDate = null,
         RecurrenceType recurrence = RecurrenceType.None)
-        => TaskItem.Create(title, description, dueDate, recurrence, Now);
+        => TaskItem.Create(WorkspaceId, CreatorId, title, description, dueDate, recurrence, Now);
 
     [Fact]
     public void Create_有効な入力_プロパティが設定される()
     {
         var dueDate = Now.AddDays(7);
 
-        var task = TaskItem.Create("設計を学ぶ", "モジュラーモノリスで作る", dueDate, RecurrenceType.None, Now);
+        var task = TaskItem.Create(
+            WorkspaceId, CreatorId, "設計を学ぶ", "モジュラーモノリスで作る", dueDate, RecurrenceType.None, Now);
 
         task.Id.Should().NotBeEmpty();
+        task.WorkspaceId.Should().Be(WorkspaceId);
+        task.CreatedByUserId.Should().Be(CreatorId);
         task.Title.Should().Be("設計を学ぶ");
         task.Description.Should().Be("モジュラーモノリスで作る");
         task.DueDate.Should().Be(dueDate);
@@ -174,6 +179,8 @@ public class TaskItemTests
 
         next.Should().NotBeNull();
         next.Id.Should().NotBe(task.Id);
+        next.WorkspaceId.Should().Be(WorkspaceId);
+        next.CreatedByUserId.Should().Be(CreatorId);
         next.Title.Should().Be("定例");
         next.Description.Should().Be("説明");
         next.DueDate.Should().Be(dueDate.AddDays(expectedDays));

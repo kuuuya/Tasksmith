@@ -2,45 +2,50 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { changeTaskStatus, createTask, deleteTask, fetchTasks, updateTask } from './api'
 import type { CreateTaskDto, TaskStatus, UpdateTaskDto } from './types'
 
-const tasksQueryKey = ['tasks'] as const
+const tasksQueryKey = (workspaceId: string) => ['tasks', workspaceId] as const
 
-export function useTasks() {
-  return useQuery({ queryKey: tasksQueryKey, queryFn: fetchTasks })
+export function useTasks(workspaceId: string) {
+  return useQuery({
+    queryKey: tasksQueryKey(workspaceId),
+    queryFn: () => fetchTasks(workspaceId),
+  })
 }
 
-function useInvalidateTasks() {
+function useInvalidateTasks(workspaceId: string) {
   const queryClient = useQueryClient()
-  return () => queryClient.invalidateQueries({ queryKey: tasksQueryKey })
+  return () => queryClient.invalidateQueries({ queryKey: tasksQueryKey(workspaceId) })
 }
 
-export function useCreateTask() {
-  const invalidate = useInvalidateTasks()
+export function useCreateTask(workspaceId: string) {
+  const invalidate = useInvalidateTasks(workspaceId)
   return useMutation({
-    mutationFn: (body: CreateTaskDto) => createTask(body),
+    mutationFn: (body: CreateTaskDto) => createTask(workspaceId, body),
     onSuccess: invalidate,
   })
 }
 
-export function useUpdateTask() {
-  const invalidate = useInvalidateTasks()
+export function useUpdateTask(workspaceId: string) {
+  const invalidate = useInvalidateTasks(workspaceId)
   return useMutation({
-    mutationFn: ({ id, body }: { id: string; body: UpdateTaskDto }) => updateTask(id, body),
+    mutationFn: ({ id, body }: { id: string; body: UpdateTaskDto }) =>
+      updateTask(workspaceId, id, body),
     onSuccess: invalidate,
   })
 }
 
-export function useChangeTaskStatus() {
-  const invalidate = useInvalidateTasks()
+export function useChangeTaskStatus(workspaceId: string) {
+  const invalidate = useInvalidateTasks(workspaceId)
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: TaskStatus }) => changeTaskStatus(id, status),
+    mutationFn: ({ id, status }: { id: string; status: TaskStatus }) =>
+      changeTaskStatus(workspaceId, id, status),
     onSuccess: invalidate,
   })
 }
 
-export function useDeleteTask() {
-  const invalidate = useInvalidateTasks()
+export function useDeleteTask(workspaceId: string) {
+  const invalidate = useInvalidateTasks(workspaceId)
   return useMutation({
-    mutationFn: (id: string) => deleteTask(id),
+    mutationFn: (id: string) => deleteTask(workspaceId, id),
     onSuccess: invalidate,
   })
 }
