@@ -1,4 +1,4 @@
-import type { TaskDto, TaskStatus } from './types'
+import type { RecurrenceType, TaskDto, TaskStatus } from './types'
 
 export type TaskFilter = 'all' | 'active' | 'completed'
 
@@ -7,6 +7,13 @@ export const taskStatusLabels: Record<TaskStatus, string> = {
   inProgress: '進行中',
   inReview: 'レビュー中',
   done: '完了',
+}
+
+export const recurrenceLabels: Record<RecurrenceType, string> = {
+  none: 'なし',
+  daily: '毎日',
+  weekly: '毎週',
+  monthly: '毎月',
 }
 
 /**

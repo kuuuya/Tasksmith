@@ -25,6 +25,11 @@ public sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
             .HasConversion<string>()
             .HasMaxLength(20);
 
+        builder.Property(t => t.Recurrence)
+            .IsRequired()
+            .HasConversion<string>()
+            .HasMaxLength(20);
+
         builder.Property(t => t.CreatedAt)
             .IsRequired();
 

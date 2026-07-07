@@ -9,6 +9,7 @@ function makeTask(overrides: Partial<TaskDto> = {}): TaskDto {
     description: null,
     dueDate: null,
     status: 'todo',
+    recurrence: 'none',
     createdAt: '2026-07-01T00:00:00Z',
     updatedAt: '2026-07-01T00:00:00Z',
     ...overrides,

@@ -31,7 +31,12 @@ describe('TaskForm', () => {
     render(
       <TaskForm
         onSubmit={vi.fn()}
-        initialValues={{ title: '既存タスク', description: '説明', dueDate: '2026-07-31' }}
+        initialValues={{
+          title: '既存タスク',
+          description: '説明',
+          dueDate: '2026-07-31',
+          recurrence: 'weekly',
+        }}
         submitLabel="保存"
         onCancel={vi.fn()}
       />,
@@ -40,6 +45,7 @@ describe('TaskForm', () => {
     expect(screen.getByLabelText('タイトル')).toHaveValue('既存タスク')
     expect(screen.getByLabelText('説明')).toHaveValue('説明')
     expect(screen.getByLabelText('期限')).toHaveValue('2026-07-31')
+    expect(screen.getByLabelText('繰り返し')).toHaveValue('weekly')
     expect(screen.getByRole('button', { name: '保存' })).toBeInTheDocument()
   })
 
@@ -49,7 +55,7 @@ describe('TaskForm', () => {
     render(
       <TaskForm
         onSubmit={onSubmit}
-        initialValues={{ title: '既存タスク', description: '', dueDate: '' }}
+        initialValues={{ title: '既存タスク', description: '', dueDate: '', recurrence: 'none' }}
         submitLabel="保存"
         onCancel={onCancel}
       />,

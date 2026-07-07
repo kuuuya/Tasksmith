@@ -1,8 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using FableTodo.Api.BackgroundServices;
 using FableTodo.Api.Endpoints;
 using FableTodo.Application.Abstractions;
 using FableTodo.Application.Tasks;
+using FableTodo.Infrastructure.Notifications;
 using FableTodo.Infrastructure.Persistence;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +24,9 @@ builder.Services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbConte
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<TaskService>();
+builder.Services.AddScoped<ReminderService>();
+builder.Services.AddScoped<IReminderNotifier, LoggingReminderNotifier>();
+builder.Services.AddHostedService<ReminderBackgroundService>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateTaskRequestValidator>();
 
 const string devCorsPolicy = "DevCors";

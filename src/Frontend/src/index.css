@@ -53,6 +53,7 @@ body {
 }
 
 .task-form input,
+.task-form select,
 .task-form textarea {
   padding: 8px;
   border: 1px solid var(--border);
@@ -200,6 +201,12 @@ body {
 
 .task-item-due-overdue {
   color: var(--danger);
+}
+
+.task-item-recurrence {
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .task-item-overdue-badge {

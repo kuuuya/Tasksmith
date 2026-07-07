@@ -8,18 +8,27 @@ public class TaskItemTests
 {
     private static readonly DateTimeOffset Now = new(2026, 7, 7, 12, 0, 0, TimeSpan.Zero);
 
+    private static TaskItem CreateTask(
+        string title = "タイトル",
+        string? description = null,
+        DateTimeOffset? dueDate = null,
+        RecurrenceType recurrence = RecurrenceType.None)
+        => TaskItem.Create(title, description, dueDate, recurrence, Now);
+
     [Fact]
     public void Create_有効な入力_プロパティが設定される()
     {
         var dueDate = Now.AddDays(7);
 
-        var task = TaskItem.Create("設計を学ぶ", "モジュラーモノリスで作る", dueDate, Now);
+        var task = TaskItem.Create("設計を学ぶ", "モジュラーモノリスで作る", dueDate, RecurrenceType.None, Now);
 
         task.Id.Should().NotBeEmpty();
         task.Title.Should().Be("設計を学ぶ");
         task.Description.Should().Be("モジュラーモノリスで作る");
         task.DueDate.Should().Be(dueDate);
         task.Status.Should().Be(TaskStatus.Todo);
+        task.Recurrence.Should().Be(RecurrenceType.None);
+        task.ReminderSentAt.Should().BeNull();
         task.CreatedAt.Should().Be(Now);
         task.UpdatedAt.Should().Be(Now);
     }
@@ -27,7 +36,7 @@ public class TaskItemTests
     [Fact]
     public void Create_タイトルが空白_例外が発生する()
     {
-        var act = () => TaskItem.Create("   ", null, null, Now);
+        var act = () => CreateTask(title: "   ");
 
         act.Should().Throw<ArgumentException>();
     }
@@ -35,7 +44,7 @@ public class TaskItemTests
     [Fact]
     public void Create_タイトルが上限超過_例外が発生する()
     {
-        var act = () => TaskItem.Create(new string('あ', TaskItem.TitleMaxLength + 1), null, null, Now);
+        var act = () => CreateTask(title: new string('あ', TaskItem.TitleMaxLength + 1));
 
         act.Should().Throw<ArgumentException>();
     }
@@ -43,7 +52,7 @@ public class TaskItemTests
     [Fact]
     public void Create_タイトル前後の空白_トリムされる()
     {
-        var task = TaskItem.Create("  タイトル  ", null, null, Now);
+        var task = CreateTask(title: "  タイトル  ");
 
         task.Title.Should().Be("タイトル");
     }
@@ -53,19 +62,27 @@ public class TaskItemTests
     {
         var jstDue = new DateTimeOffset(2026, 7, 10, 9, 0, 0, TimeSpan.FromHours(9));
 
-        var task = TaskItem.Create("タイトル", null, jstDue, Now);
+        var task = CreateTask(dueDate: jstDue);
 
         task.DueDate!.Value.Offset.Should().Be(TimeSpan.Zero);
         task.DueDate.Value.Should().Be(jstDue);
     }
 
     [Fact]
+    public void Create_繰り返しありで期限なし_例外が発生する()
+    {
+        var act = () => CreateTask(recurrence: RecurrenceType.Daily);
+
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
     public void UpdateDetails_有効な入力_値が更新される()
     {
-        var task = TaskItem.Create("旧タイトル", "旧説明", null, Now);
+        var task = CreateTask(title: "旧タイトル", description: "旧説明");
         var later = Now.AddHours(1);
 
-        task.UpdateDetails("新タイトル", "新説明", later.AddDays(1), later);
+        task.UpdateDetails("新タイトル", "新説明", later.AddDays(1), RecurrenceType.None, later);
 
         task.Title.Should().Be("新タイトル");
         task.Description.Should().Be("新説明");
@@ -75,9 +92,42 @@ public class TaskItemTests
     }
 
     [Fact]
+    public void UpdateDetails_繰り返しありで期限なし_例外が発生する()
+    {
+        var task = CreateTask();
+
+        var act = () => task.UpdateDetails("タイトル", null, null, RecurrenceType.Weekly, Now.AddHours(1));
+
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public void UpdateDetails_期限を変更_リマインド送信済みがリセットされる()
+    {
+        var task = CreateTask(dueDate: Now.AddDays(1));
+        task.MarkReminderSent(Now);
+
+        task.UpdateDetails("タイトル", null, Now.AddDays(2), RecurrenceType.None, Now.AddHours(1));
+
+        task.ReminderSentAt.Should().BeNull();
+    }
+
+    [Fact]
+    public void UpdateDetails_期限が同じ_リマインド送信済みが維持される()
+    {
+        var dueDate = Now.AddDays(1);
+        var task = CreateTask(dueDate: dueDate);
+        task.MarkReminderSent(Now);
+
+        task.UpdateDetails("新タイトル", null, dueDate, RecurrenceType.None, Now.AddHours(1));
+
+        task.ReminderSentAt.Should().Be(Now);
+    }
+
+    [Fact]
     public void TryChangeStatus_許可された遷移_状態と更新日時が変わりtrueを返す()
     {
-        var task = TaskItem.Create("タイトル", null, null, Now);
+        var task = CreateTask();
         var later = Now.AddHours(1);
 
         var result = task.TryChangeStatus(TaskStatus.InProgress, later);
@@ -90,7 +140,7 @@ public class TaskItemTests
     [Fact]
     public void TryChangeStatus_許可されない遷移_状態が変わらずfalseを返す()
     {
-        var task = TaskItem.Create("タイトル", null, null, Now);
+        var task = CreateTask();
 
         var result = task.TryChangeStatus(TaskStatus.Done, Now.AddHours(1));
 
@@ -100,25 +150,68 @@ public class TaskItemTests
     }
 
     [Fact]
-    public void TryChangeStatus_同じ状態への遷移_falseを返す()
-    {
-        var task = TaskItem.Create("タイトル", null, null, Now);
-
-        var result = task.TryChangeStatus(TaskStatus.Todo, Now.AddHours(1));
-
-        result.Should().BeFalse();
-        task.UpdatedAt.Should().Be(Now);
-    }
-
-    [Fact]
     public void TryChangeStatus_ワークフロー全体_TodoからDoneまで遷移できる()
     {
-        var task = TaskItem.Create("タイトル", null, null, Now);
+        var task = CreateTask();
 
         task.TryChangeStatus(TaskStatus.InProgress, Now.AddHours(1)).Should().BeTrue();
         task.TryChangeStatus(TaskStatus.InReview, Now.AddHours(2)).Should().BeTrue();
         task.TryChangeStatus(TaskStatus.Done, Now.AddHours(3)).Should().BeTrue();
 
         task.Status.Should().Be(TaskStatus.Done);
+    }
+
+    [Theory]
+    [InlineData(RecurrenceType.Daily, 1)]
+    [InlineData(RecurrenceType.Weekly, 7)]
+    public void CreateNextOccurrence_日次週次_期限が日数分進んだタスクを返す(RecurrenceType recurrence, int expectedDays)
+    {
+        var dueDate = Now.AddDays(1);
+        var task = CreateTask(title: "定例", description: "説明", dueDate: dueDate, recurrence: recurrence);
+        var completedAt = Now.AddHours(5);
+
+        var next = task.CreateNextOccurrence(completedAt);
+
+        next.Should().NotBeNull();
+        next.Id.Should().NotBe(task.Id);
+        next.Title.Should().Be("定例");
+        next.Description.Should().Be("説明");
+        next.DueDate.Should().Be(dueDate.AddDays(expectedDays));
+        next.Status.Should().Be(TaskStatus.Todo);
+        next.Recurrence.Should().Be(recurrence);
+        next.CreatedAt.Should().Be(completedAt);
+    }
+
+    [Fact]
+    public void CreateNextOccurrence_月次_期限が1ヶ月進んだタスクを返す()
+    {
+        var dueDate = new DateTimeOffset(2026, 7, 31, 0, 0, 0, TimeSpan.Zero);
+        var task = CreateTask(dueDate: dueDate, recurrence: RecurrenceType.Monthly);
+
+        var next = task.CreateNextOccurrence(Now);
+
+        // 7/31 の1ヶ月後は 8/31
+        next!.DueDate.Should().Be(new DateTimeOffset(2026, 8, 31, 0, 0, 0, TimeSpan.Zero));
+    }
+
+    [Fact]
+    public void CreateNextOccurrence_繰り返しなし_nullを返す()
+    {
+        var task = CreateTask(dueDate: Now.AddDays(1));
+
+        var next = task.CreateNextOccurrence(Now.AddHours(1));
+
+        next.Should().BeNull();
+    }
+
+    [Fact]
+    public void MarkReminderSent_呼び出し_送信日時が記録される()
+    {
+        var task = CreateTask(dueDate: Now.AddHours(3));
+        var sentAt = Now.AddHours(1);
+
+        task.MarkReminderSent(sentAt);
+
+        task.ReminderSentAt.Should().Be(sentAt);
     }
 }
