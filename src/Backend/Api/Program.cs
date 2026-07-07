@@ -4,11 +4,16 @@ using System.Text.Json.Serialization;
 using FableTodo.Api.BackgroundServices;
 using FableTodo.Api.Endpoints;
 using FableTodo.Application.Abstractions;
+using FableTodo.Application.Activities;
 using FableTodo.Application.Auth;
+using FableTodo.Application.Common.Events;
+using FableTodo.Application.Notifications;
 using FableTodo.Application.Tasks;
 using FableTodo.Application.Workspaces;
+using FableTodo.Domain.Tasks;
 using FableTodo.Infrastructure.Auth;
 using FableTodo.Infrastructure.Notifications;
+using FableTodo.Infrastructure.Outbox;
 using FableTodo.Infrastructure.Persistence;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -33,7 +38,21 @@ builder.Services.AddScoped<TaskService>();
 builder.Services.AddScoped<ReminderService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<WorkspaceService>();
+builder.Services.AddScoped<ActivityLogService>();
+builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<IWorkspaceAccess, WorkspaceAccess>();
+
+// ドメインイベント: Outbox へ書き込み、OutboxBackgroundService が非同期にハンドラを実行する (ADR 0005)
+// 同期実行に戻す場合は IDomainEventDispatcher を InlineDomainEventDispatcher に差し替える
+builder.Services.AddScoped<DomainEventHandlerInvoker>();
+builder.Services.AddScoped<IDomainEventDispatcher, OutboxDomainEventDispatcher>();
+builder.Services.AddSingleton<DomainEventSerializer>();
+builder.Services.AddScoped<OutboxProcessor>();
+builder.Services.AddHostedService<OutboxBackgroundService>();
+builder.Services.AddScoped<IDomainEventHandler<TaskCreatedEvent>, TaskCreatedActivityLogHandler>();
+builder.Services.AddScoped<IDomainEventHandler<TaskCreatedEvent>, TaskCreatedNotificationHandler>();
+builder.Services.AddScoped<IDomainEventHandler<TaskStatusChangedEvent>, TaskStatusChangedActivityLogHandler>();
+builder.Services.AddScoped<IDomainEventHandler<TaskStatusChangedEvent>, TaskCompletedNotificationHandler>();
 builder.Services.AddScoped<IReminderNotifier, LoggingReminderNotifier>();
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -81,6 +100,8 @@ app.UseAuthorization();
 app.MapAuthEndpoints();
 app.MapWorkspaceEndpoints();
 app.MapTaskEndpoints();
+app.MapActivityEndpoints();
+app.MapNotificationEndpoints();
 
 app.Run();
 

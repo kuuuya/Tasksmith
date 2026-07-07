@@ -1,6 +1,8 @@
 using FableTodo.Application.Abstractions;
 using FableTodo.Application.Common;
+using FableTodo.Application.Common.Events;
 using FableTodo.Application.Workspaces;
+using FableTodo.Domain.Common;
 using FableTodo.Domain.Tasks;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +11,7 @@ namespace FableTodo.Application.Tasks;
 public sealed class TaskService(
     IAppDbContext dbContext,
     IWorkspaceAccess workspaceAccess,
+    IDomainEventDispatcher eventDispatcher,
     TimeProvider timeProvider)
 {
     public async Task<Result<IReadOnlyList<TaskResponse>>> GetAllAsync(
@@ -63,6 +66,7 @@ public sealed class TaskService(
             timeProvider.GetUtcNow());
 
         dbContext.Tasks.Add(task);
+        await DispatchEventsAsync(task, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Success(TaskResponse.FromEntity(task));
@@ -127,25 +131,37 @@ public sealed class TaskService(
         }
 
         var now = timeProvider.GetUtcNow();
-        if (!task.TryChangeStatus(request.Status, now))
+        if (!task.TryChangeStatus(request.Status, userId, now))
         {
             return Result.Failure<TaskResponse>(
                 Error.Conflict($"Cannot transition task from '{task.Status}' to '{request.Status}'."));
         }
 
-        // 繰り返しタスクは完了時に次回分を生成する (ADR 0003)
+        // 繰り返しタスクの次回生成はイベントに載せず同期のまま残す (ADR 0005)
         if (request.Status == Domain.Tasks.TaskStatus.Done)
         {
             var nextOccurrence = task.CreateNextOccurrence(now);
             if (nextOccurrence is not null)
             {
                 dbContext.Tasks.Add(nextOccurrence);
+                await DispatchEventsAsync(nextOccurrence, cancellationToken);
             }
         }
 
+        await DispatchEventsAsync(task, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result.Success(TaskResponse.FromEntity(task));
+    }
+
+    /// <summary>
+    /// エンティティが溜めたドメインイベントをディスパッチする。
+    /// SaveChanges の前に呼ぶことで、ハンドラの書き込みも同じトランザクションに含める。
+    /// </summary>
+    private async Task DispatchEventsAsync(Entity entity, CancellationToken cancellationToken)
+    {
+        await eventDispatcher.DispatchAsync(entity.DomainEvents, cancellationToken);
+        entity.ClearDomainEvents();
     }
 
     private static Error TaskNotFound(Guid id) => Error.NotFound($"Task '{id}' was not found.");

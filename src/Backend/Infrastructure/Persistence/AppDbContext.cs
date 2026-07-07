@@ -1,7 +1,10 @@
 using FableTodo.Application.Abstractions;
+using FableTodo.Domain.Activities;
+using FableTodo.Domain.Notifications;
 using FableTodo.Domain.Tasks;
 using FableTodo.Domain.Users;
 using FableTodo.Domain.Workspaces;
+using FableTodo.Infrastructure.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -13,6 +16,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<User> Users => Set<User>();
     public DbSet<Workspace> Workspaces => Set<Workspace>();
     public DbSet<WorkspaceMember> WorkspaceMembers => Set<WorkspaceMember>();
+    public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    // Outbox は永続化の実装詳細のため IAppDbContext には公開しない (ADR 0005)
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

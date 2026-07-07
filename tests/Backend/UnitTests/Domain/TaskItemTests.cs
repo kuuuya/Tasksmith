@@ -135,7 +135,7 @@ public class TaskItemTests
         var task = CreateTask();
         var later = Now.AddHours(1);
 
-        var result = task.TryChangeStatus(TaskStatus.InProgress, later);
+        var result = task.TryChangeStatus(TaskStatus.InProgress, CreatorId, later);
 
         result.Should().BeTrue();
         task.Status.Should().Be(TaskStatus.InProgress);
@@ -147,7 +147,7 @@ public class TaskItemTests
     {
         var task = CreateTask();
 
-        var result = task.TryChangeStatus(TaskStatus.Done, Now.AddHours(1));
+        var result = task.TryChangeStatus(TaskStatus.Done, CreatorId, Now.AddHours(1));
 
         result.Should().BeFalse();
         task.Status.Should().Be(TaskStatus.Todo);
@@ -159,9 +159,9 @@ public class TaskItemTests
     {
         var task = CreateTask();
 
-        task.TryChangeStatus(TaskStatus.InProgress, Now.AddHours(1)).Should().BeTrue();
-        task.TryChangeStatus(TaskStatus.InReview, Now.AddHours(2)).Should().BeTrue();
-        task.TryChangeStatus(TaskStatus.Done, Now.AddHours(3)).Should().BeTrue();
+        task.TryChangeStatus(TaskStatus.InProgress, CreatorId, Now.AddHours(1)).Should().BeTrue();
+        task.TryChangeStatus(TaskStatus.InReview, CreatorId, Now.AddHours(2)).Should().BeTrue();
+        task.TryChangeStatus(TaskStatus.Done, CreatorId, Now.AddHours(3)).Should().BeTrue();
 
         task.Status.Should().Be(TaskStatus.Done);
     }
@@ -220,5 +220,56 @@ public class TaskItemTests
         task.MarkReminderSent(sentAt);
 
         task.ReminderSentAt.Should().Be(sentAt);
+    }
+
+    [Fact]
+    public void Create_タスク作成_TaskCreatedEventが発行される()
+    {
+        var task = CreateTask(title: "イベント確認");
+
+        var domainEvent = task.DomainEvents.Should().ContainSingle()
+            .Which.Should().BeOfType<TaskCreatedEvent>().Subject;
+        domainEvent.TaskId.Should().Be(task.Id);
+        domainEvent.WorkspaceId.Should().Be(WorkspaceId);
+        domainEvent.ActorUserId.Should().Be(CreatorId);
+        domainEvent.Title.Should().Be("イベント確認");
+        domainEvent.OccurredAt.Should().Be(Now);
+    }
+
+    [Fact]
+    public void TryChangeStatus_許可された遷移_TaskStatusChangedEventが発行される()
+    {
+        var task = CreateTask();
+        task.ClearDomainEvents();
+        var actorId = Guid.NewGuid();
+
+        task.TryChangeStatus(TaskStatus.InProgress, actorId, Now.AddHours(1));
+
+        var domainEvent = task.DomainEvents.Should().ContainSingle()
+            .Which.Should().BeOfType<TaskStatusChangedEvent>().Subject;
+        domainEvent.OldStatus.Should().Be(TaskStatus.Todo);
+        domainEvent.NewStatus.Should().Be(TaskStatus.InProgress);
+        domainEvent.ActorUserId.Should().Be(actorId);
+    }
+
+    [Fact]
+    public void TryChangeStatus_許可されない遷移_イベントは発行されない()
+    {
+        var task = CreateTask();
+        task.ClearDomainEvents();
+
+        task.TryChangeStatus(TaskStatus.Done, CreatorId, Now.AddHours(1));
+
+        task.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ClearDomainEvents_呼び出し_イベントが空になる()
+    {
+        var task = CreateTask();
+
+        task.ClearDomainEvents();
+
+        task.DomainEvents.Should().BeEmpty();
     }
 }
