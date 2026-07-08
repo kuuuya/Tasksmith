@@ -1,8 +1,8 @@
-using FableTodo.Application.Abstractions;
-using FableTodo.Application.Common;
+using Tasksmith.Application.Abstractions;
+using Tasksmith.Application.Common;
 using Microsoft.EntityFrameworkCore;
 
-namespace FableTodo.Application.Notifications;
+namespace Tasksmith.Application.Notifications;
 
 public sealed record NotificationResponse(
     Guid Id,

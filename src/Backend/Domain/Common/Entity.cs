@@ -1,4 +1,4 @@
-namespace FableTodo.Domain.Common;
+namespace Tasksmith.Domain.Common;
 
 /// <summary>ドメインイベントを収集するエンティティ基底クラス。</summary>
 public abstract class Entity

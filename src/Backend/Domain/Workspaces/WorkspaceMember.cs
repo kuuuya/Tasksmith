@@ -1,4 +1,4 @@
-namespace FableTodo.Domain.Workspaces;
+namespace Tasksmith.Domain.Workspaces;
 
 public sealed class WorkspaceMember
 {

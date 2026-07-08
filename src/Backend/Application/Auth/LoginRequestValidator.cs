@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace FableTodo.Application.Auth;
+namespace Tasksmith.Application.Auth;
 
 public sealed class LoginRequestValidator : AbstractValidator<LoginRequest>
 {

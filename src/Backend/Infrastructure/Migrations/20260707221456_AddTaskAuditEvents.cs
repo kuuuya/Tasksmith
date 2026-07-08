@@ -4,7 +4,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace FableTodo.Infrastructure.Migrations
+namespace Tasksmith.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class AddTaskAuditEvents : Migration

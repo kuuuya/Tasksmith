@@ -1,6 +1,6 @@
-using FableTodo.Application.Tasks;
+using Tasksmith.Application.Tasks;
 
-namespace FableTodo.Api.BackgroundServices;
+namespace Tasksmith.Api.BackgroundServices;
 
 /// <summary>
 /// 定期的にリマインド対象のタスクを走査するホストサービス。

@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
-using FableTodo.Application.Auth;
+using Tasksmith.Application.Auth;
 using FluentAssertions;
-using static FableTodo.IntegrationTests.TestClientHelper;
+using static Tasksmith.IntegrationTests.TestClientHelper;
 
-namespace FableTodo.IntegrationTests;
+namespace Tasksmith.IntegrationTests;
 
 public class AuthApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {

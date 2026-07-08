@@ -1,80 +1,15 @@
-# CLAUDE.md - FableTodo
+# CLAUDE.md
 
-## 概要
-
-タスク管理SaaS(Linear/Jiraの簡易版)。設計力向上を目的に、機能追加の圧力で
-設計を段階的に進化させる学習プロジェクト。モジュラーモノリスで構築する。
-
-## 開発ステージ
-
-現在: **全6ステージ完了**
-
-1. 単純なタスクCRUD(あえて素朴に作る)
-2. ワークフロー/状態遷移(Todo→進行中→レビュー→完了、遷移ルールあり)
-3. 繰り返しタスク・期限・リマインダー(時刻の抽象化、バックグラウンドジョブ)
-4. チーム・権限・共有(認可の配置、集約境界の見直し)
-5. アクティビティログ・通知(ドメインイベント、Outboxパターン)
-6. 監査履歴・Undo(部分的なイベントソーシングの検証)
-
-ステージが進んで既存設計が破綻したら、それは失敗ではなく学習機会。
-リファクタリング前に必ずADRで判断を記録する。
+汎用の開発方針・規約。個々のプロジェクト固有の情報(概要・技術スタック・
+ディレクトリ構成・コマンド・ドメイン用語など)は `CLAUDE.local.md` を参照する。
 
 ## 設計判断の記録(ADR)
 
-* `docs/adr/` に 1判断1ファイルで記録する
+* アーキテクチャに関わる判断をしたら、実装前に ADR を書く
+* 1判断1ファイルで記録する(構成: 背景 / 決定 / 検討した代替案 / 影響)
 * ファイル名: `NNNN-<kebab-case-title>.md`
-* 構成: 背景 / 決定 / 検討した代替案 / 影響
-* アーキテクチャに関わる判断をしたら、実装前にADRを書く
-
-## 技術スタック
-
-### バックエンド
-
-* .NET 10、ASP.NET Core Minimal APIs
-* Entity Framework Core 10(PostgreSQL)
-* FluentValidation
-* Scalar(OpenAPI ドキュメント)
-* xUnit + FluentAssertions
-
-### フロントエンド
-
-* TypeScript / React / Vite
-* React Router / TanStack Query / React Hook Form / Zod
-* Vitest + React Testing Library
-
-## プロジェクト構造
-
-* `src/Backend/Api/` - Minimal APIs、ミドルウェア、DI 設定
-* `src/Backend/Application/` - アプリケーションサービス、DTO、リクエスト、バリデータ
-* `src/Backend/Domain/` - エンティティ、値オブジェクト、列挙型、ドメインイベント
-* `src/Backend/Infrastructure/` - EF Core、外部サービス、DbContext
-* `src/Frontend/src/app/` - ルーティング、プロバイダ、アプリ初期化
-* `src/Frontend/src/pages/` - ページコンポーネント
-* `src/Frontend/src/features/` - 機能単位の UI、hooks、API 呼び出し
-* `src/Frontend/src/shared/` - 共通コンポーネント、utils、types
-* `tests/Backend/UnitTests/` - ドメイン層およびアプリケーション層のテスト
-* `tests/Backend/IntegrationTests/` - API およびデータベースのテスト
-* `tests/Frontend/` - フロントエンドのテスト
-* `docs/adr/` - Architecture Decision Records
-
-## コマンド
-
-### バックエンド
-
-* ビルド: `dotnet build`
-* テスト: `dotnet test`
-* API 実行: `dotnet run --project src/Backend/Api`
-* マイグレーション追加: `dotnet ef migrations add <Name> -p src/Backend/Infrastructure -s src/Backend/Api`
-* DB 更新: `dotnet ef database update -p src/Backend/Infrastructure -s src/Backend/Api`
-* フォーマット: `dotnet format`
-
-### フロントエンド
-
-* 依存関係のインストール: `npm install --prefix src/Frontend`
-* 開発サーバー起動: `npm run dev --prefix src/Frontend`
-* ビルド: `npm run build --prefix src/Frontend`
-* テスト: `npm run test --prefix src/Frontend`
-* Lint: `npm run lint --prefix src/Frontend`
+* 機能追加の圧力で既存設計が破綻したら、それは失敗ではなく学習機会。
+  リファクタリング前に必ず ADR で判断を記録する
 
 ## アーキテクチャのルール
 
@@ -88,7 +23,7 @@
 * DB アクセスは EF Core の DbContext を経由する
 * トランザクション境界は Application Service 単位で管理する
 * ビジネスロジックを Minimal API のエンドポイントに書かない
-* モジュール(Tasks / Users / Notifications 等)間の参照は公開インターフェース経由とする
+* モジュール間の参照は公開インターフェース経由とする
 
 ### フロントエンド
 
@@ -154,7 +89,7 @@
 
 ## 採用しないパターン
 
-現ステージでの方針。ステージ進行に伴い ADR を書いた上で見直してよい。
+現時点の方針。要件の変化に伴い ADR を書いた上で見直してよい。
 
 * CQRS / Mediator
 * リポジトリパターン
@@ -182,16 +117,4 @@
 
 * ブランチ名: `feature/`、`bugfix/`、`hotfix/`
 * コミット形式: `type: description`(`feat`, `fix`, `refactor`, `test`, `docs`)
-* 変更前にブランチを作成し、コミット前にテストを実行する
-
-## ドメイン用語
-
-* Workspace: ワークスペース(将来のチーム機能の器)
-* User: ユーザー
-* Project: プロジェクト(タスクの集まり)
-* Task: タスク
-* TaskStatus: タスク状態(Todo / InProgress / InReview / Done)
-* Label: ラベル
-* Comment: コメント
-* Notification: 通知
-* ActivityLog: アクティビティログ
+* 変更前にブランチを作成し、コミット前にテストと `dotnet format` を実行する

@@ -23,7 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Backend\Api\FableTodo.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Backend\Api\Tasksmith.Api.csproj" />
   </ItemGroup>
 
 </Project>

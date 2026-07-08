@@ -1,6 +1,6 @@
-using FableTodo.Domain.Common;
+using Tasksmith.Domain.Common;
 
-namespace FableTodo.Domain.Tasks;
+namespace Tasksmith.Domain.Tasks;
 
 /// <summary>タスクに関するイベントの共通契約。監査ストリームの記録に使う (ADR 0006)。</summary>
 public interface ITaskEvent : IDomainEvent

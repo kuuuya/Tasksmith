@@ -1,6 +1,6 @@
-using FableTodo.Domain.Common;
+using Tasksmith.Domain.Common;
 
-namespace FableTodo.Application.Common.Events;
+namespace Tasksmith.Application.Common.Events;
 
 public interface IDomainEventHandler<in TEvent> where TEvent : IDomainEvent
 {

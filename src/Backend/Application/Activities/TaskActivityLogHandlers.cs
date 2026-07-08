@@ -1,9 +1,9 @@
-using FableTodo.Application.Abstractions;
-using FableTodo.Application.Common.Events;
-using FableTodo.Domain.Activities;
-using FableTodo.Domain.Tasks;
+using Tasksmith.Application.Abstractions;
+using Tasksmith.Application.Common.Events;
+using Tasksmith.Domain.Activities;
+using Tasksmith.Domain.Tasks;
 
-namespace FableTodo.Application.Activities;
+namespace Tasksmith.Application.Activities;
 
 public sealed class TaskCreatedActivityLogHandler(IAppDbContext dbContext)
     : IDomainEventHandler<TaskCreatedEvent>

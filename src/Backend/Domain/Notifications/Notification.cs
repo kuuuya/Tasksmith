@@ -1,4 +1,4 @@
-namespace FableTodo.Domain.Notifications;
+namespace Tasksmith.Domain.Notifications;
 
 public sealed class Notification
 {

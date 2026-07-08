@@ -1,4 +1,4 @@
-namespace FableTodo.Application.Abstractions;
+namespace Tasksmith.Application.Abstractions;
 
 public interface IPasswordHasher
 {

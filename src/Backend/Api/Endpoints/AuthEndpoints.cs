@@ -1,7 +1,7 @@
-using FableTodo.Application.Auth;
+using Tasksmith.Application.Auth;
 using FluentValidation;
 
-namespace FableTodo.Api.Endpoints;
+namespace Tasksmith.Api.Endpoints;
 
 public static class AuthEndpoints
 {

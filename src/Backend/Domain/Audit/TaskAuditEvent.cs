@@ -1,4 +1,4 @@
-namespace FableTodo.Domain.Audit;
+namespace Tasksmith.Domain.Audit;
 
 /// <summary>
 /// タスク変更の監査レコード (append-only)。ペイロードはドメインイベントの JSON。

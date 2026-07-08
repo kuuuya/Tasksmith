@@ -1,7 +1,7 @@
-using FableTodo.Domain.Tasks;
-using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
+using Tasksmith.Domain.Tasks;
+using TaskStatus = Tasksmith.Domain.Tasks.TaskStatus;
 
-namespace FableTodo.Application.Tasks;
+namespace Tasksmith.Application.Tasks;
 
 public sealed record CreateTaskRequest(
     string Title,

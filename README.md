@@ -1,4 +1,4 @@
-# FableTodo
+# Tasksmith
 
 タスク管理SaaS(Linear/Jiraの簡易版)を段階的に育てる学習プロジェクト。
 設計方針・開発ステージ・規約は [.claude/CLAUDE.md](.claude/CLAUDE.md) を参照。
@@ -45,5 +45,5 @@ npm run test --prefix src/Frontend   # フロントエンド
 GitHub へ push 後、以下のバッジを追加できる(`OWNER` を自分のアカウント名に置換):
 
 ```markdown
-![CI](https://github.com/OWNER/FableTodo/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/OWNER/Tasksmith/actions/workflows/ci.yml/badge.svg)
 ```

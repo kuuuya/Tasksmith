@@ -1,12 +1,12 @@
-using FableTodo.Domain.Activities;
-using FableTodo.Domain.Audit;
-using FableTodo.Domain.Notifications;
-using FableTodo.Domain.Tasks;
-using FableTodo.Domain.Users;
-using FableTodo.Domain.Workspaces;
+using Tasksmith.Domain.Activities;
+using Tasksmith.Domain.Audit;
+using Tasksmith.Domain.Notifications;
+using Tasksmith.Domain.Tasks;
+using Tasksmith.Domain.Users;
+using Tasksmith.Domain.Workspaces;
 using Microsoft.EntityFrameworkCore;
 
-namespace FableTodo.Application.Abstractions;
+namespace Tasksmith.Application.Abstractions;
 
 public interface IAppDbContext
 {

@@ -1,12 +1,12 @@
-using FableTodo.Application.Abstractions;
-using FableTodo.Application.Common.Events;
-using FableTodo.Application.Workspaces;
-using FableTodo.Domain.Notifications;
-using FableTodo.Domain.Tasks;
+using Tasksmith.Application.Abstractions;
+using Tasksmith.Application.Common.Events;
+using Tasksmith.Application.Workspaces;
+using Tasksmith.Domain.Notifications;
+using Tasksmith.Domain.Tasks;
 using Microsoft.EntityFrameworkCore;
-using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
+using TaskStatus = Tasksmith.Domain.Tasks.TaskStatus;
 
-namespace FableTodo.Application.Notifications;
+namespace Tasksmith.Application.Notifications;
 
 /// <summary>タスク作成を操作者以外のワークスペースメンバーへ通知する。</summary>
 public sealed class TaskCreatedNotificationHandler(

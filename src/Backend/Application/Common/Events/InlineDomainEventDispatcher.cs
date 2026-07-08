@@ -1,6 +1,6 @@
-using FableTodo.Domain.Common;
+using Tasksmith.Domain.Common;
 
-namespace FableTodo.Application.Common.Events;
+namespace Tasksmith.Application.Common.Events;
 
 /// <summary>
 /// ハンドラを即時実行する同期ディスパッチャ。呼び出し元の SaveChanges と

@@ -1,13 +1,13 @@
-using FableTodo.Application.Abstractions;
-using FableTodo.Application.Audit;
-using FableTodo.Application.Common;
-using FableTodo.Application.Common.Events;
-using FableTodo.Application.Workspaces;
-using FableTodo.Domain.Common;
-using FableTodo.Domain.Tasks;
+using Tasksmith.Application.Abstractions;
+using Tasksmith.Application.Audit;
+using Tasksmith.Application.Common;
+using Tasksmith.Application.Common.Events;
+using Tasksmith.Application.Workspaces;
+using Tasksmith.Domain.Common;
+using Tasksmith.Domain.Tasks;
 using Microsoft.EntityFrameworkCore;
 
-namespace FableTodo.Application.Tasks;
+namespace Tasksmith.Application.Tasks;
 
 public sealed class TaskService(
     IAppDbContext dbContext,

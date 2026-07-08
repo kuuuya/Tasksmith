@@ -1,6 +1,6 @@
-using FableTodo.Infrastructure.Outbox;
+using Tasksmith.Infrastructure.Outbox;
 
-namespace FableTodo.Api.BackgroundServices;
+namespace Tasksmith.Api.BackgroundServices;
 
 /// <summary>
 /// Outbox メッセージを定期的に処理するホストサービス (ADR 0005 コミット2)。

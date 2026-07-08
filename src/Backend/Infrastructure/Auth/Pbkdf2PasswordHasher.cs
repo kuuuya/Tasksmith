@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
-using FableTodo.Application.Abstractions;
+using Tasksmith.Application.Abstractions;
 
-namespace FableTodo.Infrastructure.Auth;
+namespace Tasksmith.Infrastructure.Auth;
 
 /// <summary>
 /// PBKDF2 (SHA-256) によるパスワードハッシュ。形式: {iterations}.{salt(Base64)}.{hash(Base64)}

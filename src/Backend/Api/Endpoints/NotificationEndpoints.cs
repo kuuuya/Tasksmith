@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using FableTodo.Application.Notifications;
+using Tasksmith.Application.Notifications;
 
-namespace FableTodo.Api.Endpoints;
+namespace Tasksmith.Api.Endpoints;
 
 public static class NotificationEndpoints
 {

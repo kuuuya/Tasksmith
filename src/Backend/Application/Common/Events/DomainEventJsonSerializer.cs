@@ -1,8 +1,8 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using FableTodo.Domain.Common;
+using Tasksmith.Domain.Common;
 
-namespace FableTodo.Application.Common.Events;
+namespace Tasksmith.Application.Common.Events;
 
 /// <summary>
 /// ドメインイベントと (型名 + JSON) の相互変換。Outbox と監査ストリームで共用する。

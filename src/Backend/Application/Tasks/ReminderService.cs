@@ -1,8 +1,8 @@
-using FableTodo.Application.Abstractions;
+using Tasksmith.Application.Abstractions;
 using Microsoft.EntityFrameworkCore;
-using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
+using TaskStatus = Tasksmith.Domain.Tasks.TaskStatus;
 
-namespace FableTodo.Application.Tasks;
+namespace Tasksmith.Application.Tasks;
 
 public sealed class ReminderService(
     IAppDbContext dbContext,

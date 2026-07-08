@@ -1,4 +1,4 @@
-namespace FableTodo.Domain.Common;
+namespace Tasksmith.Domain.Common;
 
 public interface IDomainEvent
 {

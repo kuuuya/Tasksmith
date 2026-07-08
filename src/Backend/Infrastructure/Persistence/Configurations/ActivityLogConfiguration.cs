@@ -1,8 +1,8 @@
-using FableTodo.Domain.Activities;
+using Tasksmith.Domain.Activities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace FableTodo.Infrastructure.Persistence.Configurations;
+namespace Tasksmith.Infrastructure.Persistence.Configurations;
 
 public sealed class ActivityLogConfiguration : IEntityTypeConfiguration<ActivityLog>
 {

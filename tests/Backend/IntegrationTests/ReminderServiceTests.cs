@@ -1,13 +1,13 @@
-using FableTodo.Application.Abstractions;
-using FableTodo.Application.Tasks;
-using FableTodo.Domain.Tasks;
-using FableTodo.Infrastructure.Persistence;
+using Tasksmith.Application.Abstractions;
+using Tasksmith.Application.Tasks;
+using Tasksmith.Domain.Tasks;
+using Tasksmith.Infrastructure.Persistence;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
+using TaskStatus = Tasksmith.Domain.Tasks.TaskStatus;
 
-namespace FableTodo.IntegrationTests;
+namespace Tasksmith.IntegrationTests;
 
 public sealed class ReminderServiceTests : IAsyncLifetime
 {
@@ -28,8 +28,8 @@ public sealed class ReminderServiceTests : IAsyncLifetime
         await _dbContext.Database.EnsureCreatedAsync();
 
         // タスクの FK 制約を満たすためのユーザーとワークスペース
-        var user = FableTodo.Domain.Users.User.Create("reminder@example.com", "テスト", "hash", Now.AddDays(-3));
-        var workspace = FableTodo.Domain.Workspaces.Workspace.Create("テスト", user.Id, Now.AddDays(-3));
+        var user = Tasksmith.Domain.Users.User.Create("reminder@example.com", "テスト", "hash", Now.AddDays(-3));
+        var workspace = Tasksmith.Domain.Workspaces.Workspace.Create("テスト", user.Id, Now.AddDays(-3));
         _dbContext.Users.Add(user);
         _dbContext.Workspaces.Add(workspace);
         await _dbContext.SaveChangesAsync(CancellationToken.None);

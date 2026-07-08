@@ -1,8 +1,8 @@
-using FableTodo.Domain.Audit;
+using Tasksmith.Domain.Audit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace FableTodo.Infrastructure.Persistence.Configurations;
+namespace Tasksmith.Infrastructure.Persistence.Configurations;
 
 public sealed class TaskAuditEventConfiguration : IEntityTypeConfiguration<TaskAuditEvent>
 {

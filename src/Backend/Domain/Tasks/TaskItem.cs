@@ -1,6 +1,6 @@
-using FableTodo.Domain.Common;
+using Tasksmith.Domain.Common;
 
-namespace FableTodo.Domain.Tasks;
+namespace Tasksmith.Domain.Tasks;
 
 public sealed class TaskItem : Entity
 {

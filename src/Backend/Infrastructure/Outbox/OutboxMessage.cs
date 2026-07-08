@@ -1,4 +1,4 @@
-namespace FableTodo.Infrastructure.Outbox;
+namespace Tasksmith.Infrastructure.Outbox;
 
 /// <summary>
 /// ドメインイベントの Outbox。業務データと同一トランザクションで書き込まれ、

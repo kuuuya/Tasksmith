@@ -1,15 +1,15 @@
 using System.Net.Http.Json;
-using FableTodo.Application.Notifications;
-using FableTodo.Application.Tasks;
-using FableTodo.Application.Workspaces;
-using FableTodo.Infrastructure.Outbox;
-using FableTodo.Infrastructure.Persistence;
+using Tasksmith.Application.Notifications;
+using Tasksmith.Application.Tasks;
+using Tasksmith.Application.Workspaces;
+using Tasksmith.Infrastructure.Outbox;
+using Tasksmith.Infrastructure.Persistence;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using static FableTodo.IntegrationTests.TestClientHelper;
+using static Tasksmith.IntegrationTests.TestClientHelper;
 
-namespace FableTodo.IntegrationTests;
+namespace Tasksmith.IntegrationTests;
 
 public class OutboxTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {

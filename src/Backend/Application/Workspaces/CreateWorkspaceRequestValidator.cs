@@ -1,7 +1,7 @@
-using FableTodo.Domain.Workspaces;
+using Tasksmith.Domain.Workspaces;
 using FluentValidation;
 
-namespace FableTodo.Application.Workspaces;
+namespace Tasksmith.Application.Workspaces;
 
 public sealed class CreateWorkspaceRequestValidator : AbstractValidator<CreateWorkspaceRequest>
 {

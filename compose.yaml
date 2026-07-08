@@ -1,8 +1,10 @@
+name: tasksmith
+
 services:
   db:
     image: postgres:17
     environment:
-      POSTGRES_DB: fabletodo
+      POSTGRES_DB: tasksmith
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:

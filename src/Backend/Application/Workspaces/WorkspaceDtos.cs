@@ -1,6 +1,6 @@
-using FableTodo.Domain.Workspaces;
+using Tasksmith.Domain.Workspaces;
 
-namespace FableTodo.Application.Workspaces;
+namespace Tasksmith.Application.Workspaces;
 
 public sealed record CreateWorkspaceRequest(string Name);
 

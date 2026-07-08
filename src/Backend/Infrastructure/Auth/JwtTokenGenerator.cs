@@ -1,12 +1,12 @@
 using System.Security.Claims;
 using System.Text;
-using FableTodo.Application.Abstractions;
-using FableTodo.Domain.Users;
+using Tasksmith.Application.Abstractions;
+using Tasksmith.Domain.Users;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace FableTodo.Infrastructure.Auth;
+namespace Tasksmith.Infrastructure.Auth;
 
 public sealed class JwtTokenGenerator(IOptions<JwtOptions> options, TimeProvider timeProvider) : IJwtTokenGenerator
 {

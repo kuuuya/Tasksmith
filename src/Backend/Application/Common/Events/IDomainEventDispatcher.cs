@@ -1,6 +1,6 @@
-using FableTodo.Domain.Common;
+using Tasksmith.Domain.Common;
 
-namespace FableTodo.Application.Common.Events;
+namespace Tasksmith.Application.Common.Events;
 
 /// <summary>
 /// ドメインイベントの処理方法を抽象化する。実装差し替えで同期実行/Outbox を切り替える (ADR 0005)。

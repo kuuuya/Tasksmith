@@ -2,12 +2,12 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using FableTodo.Application.Auth;
-using FableTodo.Application.Workspaces;
-using FableTodo.Infrastructure.Outbox;
+using Tasksmith.Application.Auth;
+using Tasksmith.Application.Workspaces;
+using Tasksmith.Infrastructure.Outbox;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace FableTodo.IntegrationTests;
+namespace Tasksmith.IntegrationTests;
 
 public static class TestClientHelper
 {

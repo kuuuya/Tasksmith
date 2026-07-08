@@ -1,8 +1,8 @@
-using FableTodo.Application.Common.Events;
-using FableTodo.Domain.Common;
-using FableTodo.Infrastructure.Persistence;
+using Tasksmith.Application.Common.Events;
+using Tasksmith.Domain.Common;
+using Tasksmith.Infrastructure.Persistence;
 
-namespace FableTodo.Infrastructure.Outbox;
+namespace Tasksmith.Infrastructure.Outbox;
 
 /// <summary>
 /// イベントを即時実行せず OutboxMessages へ書き込むディスパッチャ。

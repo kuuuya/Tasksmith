@@ -1,4 +1,4 @@
-namespace FableTodo.Application.Auth;
+namespace Tasksmith.Application.Auth;
 
 public sealed record RegisterRequest(string Email, string DisplayName, string Password);
 

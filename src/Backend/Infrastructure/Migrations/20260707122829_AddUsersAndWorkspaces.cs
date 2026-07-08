@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace FableTodo.Infrastructure.Migrations
+namespace Tasksmith.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class AddUsersAndWorkspaces : Migration

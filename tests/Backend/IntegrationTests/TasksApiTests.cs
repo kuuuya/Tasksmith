@@ -1,12 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
-using FableTodo.Application.Tasks;
-using FableTodo.Domain.Tasks;
+using Tasksmith.Application.Tasks;
+using Tasksmith.Domain.Tasks;
 using FluentAssertions;
-using static FableTodo.IntegrationTests.TestClientHelper;
-using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
+using static Tasksmith.IntegrationTests.TestClientHelper;
+using TaskStatus = Tasksmith.Domain.Tasks.TaskStatus;
 
-namespace FableTodo.IntegrationTests;
+namespace Tasksmith.IntegrationTests;
 
 public class TasksApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
@@ -68,7 +68,7 @@ public class TasksApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         await CreateTaskAsync(ownerClient, workspaceId, "共有タスク");
         await ownerClient.PostAsJsonAsync(
             $"/api/workspaces/{workspaceId}/members",
-            new FableTodo.Application.Workspaces.AddMemberRequest(memberAuth.Email),
+            new Tasksmith.Application.Workspaces.AddMemberRequest(memberAuth.Email),
             JsonOptions);
 
         var tasks = await memberClient.GetFromJsonAsync<List<TaskResponse>>(TasksPath(workspaceId), JsonOptions);

@@ -1,9 +1,9 @@
-using FableTodo.Domain.Users;
-using FableTodo.Domain.Workspaces;
+using Tasksmith.Domain.Users;
+using Tasksmith.Domain.Workspaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace FableTodo.Infrastructure.Persistence.Configurations;
+namespace Tasksmith.Infrastructure.Persistence.Configurations;
 
 public sealed class WorkspaceConfiguration : IEntityTypeConfiguration<Workspace>
 {

@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace FableTodo.Application.Tasks;
+namespace Tasksmith.Application.Tasks;
 
 public sealed class ChangeTaskStatusRequestValidator : AbstractValidator<ChangeTaskStatusRequest>
 {

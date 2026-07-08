@@ -1,10 +1,10 @@
-using FableTodo.Application.Abstractions;
-using FableTodo.Application.Common.Events;
-using FableTodo.Domain.Audit;
-using FableTodo.Domain.Common;
-using FableTodo.Domain.Tasks;
+using Tasksmith.Application.Abstractions;
+using Tasksmith.Application.Common.Events;
+using Tasksmith.Domain.Audit;
+using Tasksmith.Domain.Common;
+using Tasksmith.Domain.Tasks;
 
-namespace FableTodo.Application.Audit;
+namespace Tasksmith.Application.Audit;
 
 /// <summary>
 /// タスクイベントを監査ストリームに追記する。Undo の根拠になるため

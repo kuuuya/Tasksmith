@@ -1,15 +1,15 @@
 using System.Net;
 using System.Net.Http.Json;
-using FableTodo.Application.Activities;
-using FableTodo.Application.Notifications;
-using FableTodo.Application.Tasks;
-using FableTodo.Application.Workspaces;
-using FableTodo.Domain.Activities;
+using Tasksmith.Application.Activities;
+using Tasksmith.Application.Notifications;
+using Tasksmith.Application.Tasks;
+using Tasksmith.Application.Workspaces;
+using Tasksmith.Domain.Activities;
 using FluentAssertions;
-using static FableTodo.IntegrationTests.TestClientHelper;
-using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
+using static Tasksmith.IntegrationTests.TestClientHelper;
+using TaskStatus = Tasksmith.Domain.Tasks.TaskStatus;
 
-namespace FableTodo.IntegrationTests;
+namespace Tasksmith.IntegrationTests;
 
 public class ActivityAndNotificationTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {

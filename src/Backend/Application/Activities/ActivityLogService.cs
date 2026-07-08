@@ -1,11 +1,11 @@
-using FableTodo.Application.Abstractions;
-using FableTodo.Application.Common;
-using FableTodo.Application.Workspaces;
-using FableTodo.Domain.Activities;
+using Tasksmith.Application.Abstractions;
+using Tasksmith.Application.Common;
+using Tasksmith.Application.Workspaces;
+using Tasksmith.Domain.Activities;
 using Microsoft.EntityFrameworkCore;
-using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
+using TaskStatus = Tasksmith.Domain.Tasks.TaskStatus;
 
-namespace FableTodo.Application.Activities;
+namespace Tasksmith.Application.Activities;
 
 public sealed record ActivityLogResponse(
     Guid Id,
