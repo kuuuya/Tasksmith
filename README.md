@@ -32,3 +32,18 @@ npm run dev --prefix src/Frontend
 dotnet test                          # バックエンド(ユニット + 統合)
 npm run test --prefix src/Frontend   # フロントエンド
 ```
+
+## CI
+
+`.github/workflows/ci.yml` が push (main) と Pull Request で実行される。
+
+- **backend**: `dotnet build` (Release) / `dotnet format --verify-no-changes` / `dotnet test`
+- **frontend**: `npm ci` / `npm run lint` / `npm test` / `npm run build`
+
+統合テストは SQLite (in-memory) を使うため、CI では PostgreSQL コンテナを起動しない。
+
+GitHub へ push 後、以下のバッジを追加できる(`OWNER` を自分のアカウント名に置換):
+
+```markdown
+![CI](https://github.com/OWNER/FableTodo/actions/workflows/ci.yml/badge.svg)
+```

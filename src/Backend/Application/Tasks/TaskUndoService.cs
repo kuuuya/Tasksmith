@@ -50,47 +50,47 @@ public sealed class TaskUndoService(
         {
             // 作成の取り消し = 削除
             case TaskCreatedEvent when task is not null:
-            {
-                task.MarkDeleted(userId, now);
-                await RecordAndDispatchAsync(task, cancellationToken);
-                dbContext.Tasks.Remove(task);
-                await dbContext.SaveChangesAsync(cancellationToken);
-                return Result.Success(new UndoResponse(lastAudit.EventType, null));
-            }
+                {
+                    task.MarkDeleted(userId, now);
+                    await RecordAndDispatchAsync(task, cancellationToken);
+                    dbContext.Tasks.Remove(task);
+                    await dbContext.SaveChangesAsync(cancellationToken);
+                    return Result.Success(new UndoResponse(lastAudit.EventType, null));
+                }
 
             // 状態変更の取り消し = 元の状態へ巻き戻し (ワークフロー遷移ルールはバイパス)
             case TaskStatusChangedEvent statusChanged when task is not null:
-            {
-                task.RevertStatus(statusChanged.OldStatus, userId, now);
-                await RecordAndDispatchAsync(task, cancellationToken);
-                await dbContext.SaveChangesAsync(cancellationToken);
-                return Result.Success(new UndoResponse(lastAudit.EventType, TaskResponse.FromEntity(task)));
-            }
+                {
+                    task.RevertStatus(statusChanged.OldStatus, userId, now);
+                    await RecordAndDispatchAsync(task, cancellationToken);
+                    await dbContext.SaveChangesAsync(cancellationToken);
+                    return Result.Success(new UndoResponse(lastAudit.EventType, TaskResponse.FromEntity(task)));
+                }
 
             // 更新の取り消し = 旧値を再適用
             case TaskUpdatedEvent updated when task is not null:
-            {
-                task.UpdateDetails(
-                    updated.OldTitle, updated.OldDescription, updated.OldDueDate, updated.OldRecurrence,
-                    userId, now);
-                await RecordAndDispatchAsync(task, cancellationToken);
-                await dbContext.SaveChangesAsync(cancellationToken);
-                return Result.Success(new UndoResponse(lastAudit.EventType, TaskResponse.FromEntity(task)));
-            }
+                {
+                    task.UpdateDetails(
+                        updated.OldTitle, updated.OldDescription, updated.OldDueDate, updated.OldRecurrence,
+                        userId, now);
+                    await RecordAndDispatchAsync(task, cancellationToken);
+                    await dbContext.SaveChangesAsync(cancellationToken);
+                    return Result.Success(new UndoResponse(lastAudit.EventType, TaskResponse.FromEntity(task)));
+                }
 
             // 削除の取り消し = スナップショットから同じ Id で復元
             case TaskDeletedEvent deleted when task is null:
-            {
-                var restored = TaskItem.Restore(
-                    deleted.TaskId, deleted.WorkspaceId, deleted.CreatedByUserId,
-                    deleted.Title, deleted.Description, deleted.DueDate,
-                    deleted.Recurrence, deleted.Status, deleted.CreatedAt,
-                    userId, now);
-                dbContext.Tasks.Add(restored);
-                await RecordAndDispatchAsync(restored, cancellationToken);
-                await dbContext.SaveChangesAsync(cancellationToken);
-                return Result.Success(new UndoResponse(lastAudit.EventType, TaskResponse.FromEntity(restored)));
-            }
+                {
+                    var restored = TaskItem.Restore(
+                        deleted.TaskId, deleted.WorkspaceId, deleted.CreatedByUserId,
+                        deleted.Title, deleted.Description, deleted.DueDate,
+                        deleted.Recurrence, deleted.Status, deleted.CreatedAt,
+                        userId, now);
+                    dbContext.Tasks.Add(restored);
+                    await RecordAndDispatchAsync(restored, cancellationToken);
+                    await dbContext.SaveChangesAsync(cancellationToken);
+                    return Result.Success(new UndoResponse(lastAudit.EventType, TaskResponse.FromEntity(restored)));
+                }
 
             default:
                 // 監査イベントと現在の状態が食い違っている (例: 最後が作成なのにタスクが存在しない)
