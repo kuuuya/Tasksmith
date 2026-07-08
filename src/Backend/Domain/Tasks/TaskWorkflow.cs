@@ -1,4 +1,4 @@
-namespace FableTodo.Domain.Tasks;
+namespace Tasksmith.Domain.Tasks;
 
 /// <summary>
 /// タスク状態の遷移ルール。変更する場合はフロントエンドの

@@ -1,8 +1,8 @@
-using FableTodo.Application.Tasks;
-using FableTodo.Domain.Tasks;
+using Tasksmith.Application.Tasks;
+using Tasksmith.Domain.Tasks;
 using FluentValidation.TestHelper;
 
-namespace FableTodo.UnitTests.Application;
+namespace Tasksmith.UnitTests.Application;
 
 public class CreateTaskRequestValidatorTests
 {

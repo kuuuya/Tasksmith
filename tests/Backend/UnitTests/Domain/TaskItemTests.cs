@@ -1,8 +1,8 @@
-using FableTodo.Domain.Tasks;
+using Tasksmith.Domain.Tasks;
 using FluentAssertions;
-using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
+using TaskStatus = Tasksmith.Domain.Tasks.TaskStatus;
 
-namespace FableTodo.UnitTests.Domain;
+namespace Tasksmith.UnitTests.Domain;
 
 public class TaskItemTests
 {

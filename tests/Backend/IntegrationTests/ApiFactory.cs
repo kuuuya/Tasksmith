@@ -1,4 +1,4 @@
-using FableTodo.Infrastructure.Persistence;
+using Tasksmith.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
-namespace FableTodo.IntegrationTests;
+namespace Tasksmith.IntegrationTests;
 
 /// <summary>
 /// PostgreSQL を SQLite (in-memory) に差し替えたテスト用ホスト。

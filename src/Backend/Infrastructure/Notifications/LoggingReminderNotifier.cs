@@ -1,8 +1,8 @@
-using FableTodo.Application.Abstractions;
-using FableTodo.Domain.Tasks;
+using Tasksmith.Application.Abstractions;
+using Tasksmith.Domain.Tasks;
 using Microsoft.Extensions.Logging;
 
-namespace FableTodo.Infrastructure.Notifications;
+namespace Tasksmith.Infrastructure.Notifications;
 
 /// <summary>
 /// ログ出力のみのリマインダー通知。Stage 5 でメール/アプリ内通知に差し替える (ADR 0003)。

@@ -1,4 +1,4 @@
-namespace FableTodo.Infrastructure.Auth;
+namespace Tasksmith.Infrastructure.Auth;
 
 public sealed class JwtOptions
 {

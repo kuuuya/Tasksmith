@@ -1,4 +1,4 @@
-namespace FableTodo.Domain.Users;
+namespace Tasksmith.Domain.Users;
 
 public sealed class User
 {

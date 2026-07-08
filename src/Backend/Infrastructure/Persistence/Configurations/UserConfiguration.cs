@@ -1,8 +1,8 @@
-using FableTodo.Domain.Users;
+using Tasksmith.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace FableTodo.Infrastructure.Persistence.Configurations;
+namespace Tasksmith.Infrastructure.Persistence.Configurations;
 
 public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {

@@ -41,7 +41,7 @@ export function RegisterPage() {
 
   return (
     <main className="auth-page">
-      <h1>FableTodo</h1>
+      <h1>Tasksmith</h1>
       <form className="auth-form" onSubmit={submit} noValidate>
         <h2>新規登録</h2>
 

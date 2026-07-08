@@ -1,6 +1,6 @@
-using FableTodo.Domain.Users;
+using Tasksmith.Domain.Users;
 
-namespace FableTodo.Application.Abstractions;
+namespace Tasksmith.Application.Abstractions;
 
 public interface IJwtTokenGenerator
 {

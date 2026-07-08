@@ -1,4 +1,4 @@
-namespace FableTodo.Domain.Tasks;
+namespace Tasksmith.Domain.Tasks;
 
 /// <summary>イベント列から再構築したタスクの状態。</summary>
 public sealed record TaskSnapshot(

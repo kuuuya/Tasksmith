@@ -1,15 +1,15 @@
-using FableTodo.Application.Abstractions;
-using FableTodo.Domain.Activities;
-using FableTodo.Domain.Audit;
-using FableTodo.Domain.Notifications;
-using FableTodo.Domain.Tasks;
-using FableTodo.Domain.Users;
-using FableTodo.Domain.Workspaces;
-using FableTodo.Infrastructure.Outbox;
+using Tasksmith.Application.Abstractions;
+using Tasksmith.Domain.Activities;
+using Tasksmith.Domain.Audit;
+using Tasksmith.Domain.Notifications;
+using Tasksmith.Domain.Tasks;
+using Tasksmith.Domain.Users;
+using Tasksmith.Domain.Workspaces;
+using Tasksmith.Infrastructure.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
-namespace FableTodo.Infrastructure.Persistence;
+namespace Tasksmith.Infrastructure.Persistence;
 
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IAppDbContext
 {

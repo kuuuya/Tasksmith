@@ -1,8 +1,8 @@
 using System.Security.Claims;
-using FableTodo.Application.Workspaces;
+using Tasksmith.Application.Workspaces;
 using FluentValidation;
 
-namespace FableTodo.Api.Endpoints;
+namespace Tasksmith.Api.Endpoints;
 
 public static class WorkspaceEndpoints
 {

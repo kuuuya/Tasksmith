@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
-using FableTodo.Application.Workspaces;
-using FableTodo.Domain.Workspaces;
+using Tasksmith.Application.Workspaces;
+using Tasksmith.Domain.Workspaces;
 using FluentAssertions;
-using static FableTodo.IntegrationTests.TestClientHelper;
+using static Tasksmith.IntegrationTests.TestClientHelper;
 
-namespace FableTodo.IntegrationTests;
+namespace Tasksmith.IntegrationTests;
 
 public class WorkspacesApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {

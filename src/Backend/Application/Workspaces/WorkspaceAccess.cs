@@ -1,7 +1,7 @@
-using FableTodo.Application.Abstractions;
+using Tasksmith.Application.Abstractions;
 using Microsoft.EntityFrameworkCore;
 
-namespace FableTodo.Application.Workspaces;
+namespace Tasksmith.Application.Workspaces;
 
 public sealed class WorkspaceAccess(IAppDbContext dbContext) : IWorkspaceAccess
 {

@@ -1,9 +1,9 @@
-using FableTodo.Application.Common.Events;
-using FableTodo.Infrastructure.Persistence;
+using Tasksmith.Application.Common.Events;
+using Tasksmith.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace FableTodo.Infrastructure.Outbox;
+namespace Tasksmith.Infrastructure.Outbox;
 
 /// <summary>
 /// 未処理の Outbox メッセージをデシリアライズし、同期版と同じイベントハンドラを実行する。

@@ -1,12 +1,12 @@
-using FableTodo.Application.Abstractions;
-using FableTodo.Application.Common;
-using FableTodo.Application.Common.Events;
-using FableTodo.Application.Workspaces;
-using FableTodo.Domain.Tasks;
+using Tasksmith.Application.Abstractions;
+using Tasksmith.Application.Common;
+using Tasksmith.Application.Common.Events;
+using Tasksmith.Application.Workspaces;
+using Tasksmith.Domain.Tasks;
 using Microsoft.EntityFrameworkCore;
-using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
+using TaskStatus = Tasksmith.Domain.Tasks.TaskStatus;
 
-namespace FableTodo.Application.Audit;
+namespace Tasksmith.Application.Audit;
 
 public sealed record TaskHistoryEntryResponse(
     long Id,

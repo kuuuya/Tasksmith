@@ -1,6 +1,6 @@
-using FableTodo.Domain.Tasks;
+using Tasksmith.Domain.Tasks;
 
-namespace FableTodo.Application.Abstractions;
+namespace Tasksmith.Application.Abstractions;
 
 /// <summary>
 /// 期限が近いタスクの通知ポート。現段階の実装はログ出力のみ (Stage 5 で本物の通知に差し替える)。

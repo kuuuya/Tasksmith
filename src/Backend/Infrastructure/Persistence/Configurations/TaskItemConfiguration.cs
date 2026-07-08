@@ -1,9 +1,9 @@
-using FableTodo.Domain.Tasks;
-using FableTodo.Domain.Workspaces;
+using Tasksmith.Domain.Tasks;
+using Tasksmith.Domain.Workspaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace FableTodo.Infrastructure.Persistence.Configurations;
+namespace Tasksmith.Infrastructure.Persistence.Configurations;
 
 public sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
 {

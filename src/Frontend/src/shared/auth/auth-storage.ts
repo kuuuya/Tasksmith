@@ -9,7 +9,7 @@ export type AuthState = {
   user: AuthUser
 }
 
-const storageKey = 'fabletodo.auth'
+const storageKey = 'tasksmith.auth'
 
 export function loadAuth(): AuthState | null {
   const raw = localStorage.getItem(storageKey)

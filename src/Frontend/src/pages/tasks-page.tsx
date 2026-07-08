@@ -18,7 +18,7 @@ const filterLabels: Record<TaskFilter, string> = {
   completed: '完了',
 }
 
-const selectedWorkspaceKey = 'fabletodo.selected-workspace'
+const selectedWorkspaceKey = 'tasksmith.selected-workspace'
 
 export function TasksPage() {
   const { auth, signOut } = useAuth()
@@ -54,7 +54,7 @@ export function TasksPage() {
   return (
     <main className="tasks-page">
       <header className="app-header">
-        <h1>FableTodo</h1>
+        <h1>Tasksmith</h1>
         <div className="app-header-user">
           <NotificationsMenu />
           <span>{auth?.user.displayName}</span>

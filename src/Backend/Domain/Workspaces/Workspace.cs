@@ -1,4 +1,4 @@
-namespace FableTodo.Domain.Workspaces;
+namespace Tasksmith.Domain.Workspaces;
 
 /// <summary>
 /// ワークスペース集約。メンバーシップの不変条件(重複禁止・Owner削除不可)をここで守る。

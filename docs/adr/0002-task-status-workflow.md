@@ -44,4 +44,4 @@ Stage 2 で `IsCompleted`(bool)を `TaskStatus`(Todo / InProgress / InReview / D
 - `IsCompleted` 列は廃止。マイグレーションで `false → Todo` / `true → Done` にデータ移行する
 - 既存の `/complete` `/reopen` エンドポイントは削除(破壊的変更だが、利用者はまだ自分だけ)
 - `System.Threading.Tasks.TaskStatus` と名前が衝突するため、Domain 名前空間の外では
-  `using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;` のエイリアスが必要になる
+  `using TaskStatus = Tasksmith.Domain.Tasks.TaskStatus;` のエイリアスが必要になる

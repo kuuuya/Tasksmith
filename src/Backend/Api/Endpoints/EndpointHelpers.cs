@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using FableTodo.Application.Common;
+using Tasksmith.Application.Common;
 
-namespace FableTodo.Api.Endpoints;
+namespace Tasksmith.Api.Endpoints;
 
 public static class EndpointHelpers
 {

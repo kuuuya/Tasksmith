@@ -1,7 +1,7 @@
-using FableTodo.Domain.Common;
+using Tasksmith.Domain.Common;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace FableTodo.Application.Common.Events;
+namespace Tasksmith.Application.Common.Events;
 
 /// <summary>
 /// イベントの実行時型に対応する IDomainEventHandler をすべて解決して実行する。

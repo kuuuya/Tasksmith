@@ -1,9 +1,9 @@
 using System.Security.Claims;
-using FableTodo.Application.Audit;
-using FableTodo.Application.Tasks;
+using Tasksmith.Application.Audit;
+using Tasksmith.Application.Tasks;
 using FluentValidation;
 
-namespace FableTodo.Api.Endpoints;
+namespace Tasksmith.Api.Endpoints;
 
 public static class TaskEndpoints
 {

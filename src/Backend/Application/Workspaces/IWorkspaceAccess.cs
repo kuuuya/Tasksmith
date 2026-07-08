@@ -1,4 +1,4 @@
-namespace FableTodo.Application.Workspaces;
+namespace Tasksmith.Application.Workspaces;
 
 /// <summary>
 /// Workspaces モジュールが他モジュールへ公開するインターフェース。

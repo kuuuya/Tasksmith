@@ -1,4 +1,4 @@
-namespace FableTodo.Domain.Tasks;
+namespace Tasksmith.Domain.Tasks;
 
 public enum TaskStatus
 {

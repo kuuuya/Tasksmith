@@ -1,7 +1,7 @@
-using FableTodo.Domain.Workspaces;
+using Tasksmith.Domain.Workspaces;
 using FluentAssertions;
 
-namespace FableTodo.UnitTests.Domain;
+namespace Tasksmith.UnitTests.Domain;
 
 public class WorkspaceTests
 {

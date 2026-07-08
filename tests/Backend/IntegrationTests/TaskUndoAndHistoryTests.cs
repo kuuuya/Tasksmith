@@ -1,17 +1,17 @@
 using System.Net;
 using System.Net.Http.Json;
-using FableTodo.Application.Audit;
-using FableTodo.Application.Common.Events;
-using FableTodo.Application.Tasks;
-using FableTodo.Domain.Tasks;
-using FableTodo.Infrastructure.Persistence;
+using Tasksmith.Application.Audit;
+using Tasksmith.Application.Common.Events;
+using Tasksmith.Application.Tasks;
+using Tasksmith.Domain.Tasks;
+using Tasksmith.Infrastructure.Persistence;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using static FableTodo.IntegrationTests.TestClientHelper;
-using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
+using static Tasksmith.IntegrationTests.TestClientHelper;
+using TaskStatus = Tasksmith.Domain.Tasks.TaskStatus;
 
-namespace FableTodo.IntegrationTests;
+namespace Tasksmith.IntegrationTests;
 
 public class TaskUndoAndHistoryTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {

@@ -22,17 +22,17 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore
-        run: dotnet restore FableTodo.slnx
+        run: dotnet restore Tasksmith.slnx
 
       - name: Build
-        run: dotnet build FableTodo.slnx --no-restore --configuration Release
+        run: dotnet build Tasksmith.slnx --no-restore --configuration Release
 
       - name: Format check
-        run: dotnet format FableTodo.slnx --verify-no-changes --no-restore
+        run: dotnet format Tasksmith.slnx --verify-no-changes --no-restore
 
       # 統合テストは SQLite in-memory を使うため、PostgreSQL サービスは不要
       - name: Test
-        run: dotnet test FableTodo.slnx --no-build --configuration Release --logger "console;verbosity=normal"
+        run: dotnet test Tasksmith.slnx --no-build --configuration Release --logger "console;verbosity=normal"
 
   frontend:
     name: Frontend (lint / test / build)

@@ -1,7 +1,7 @@
-using FableTodo.Domain.Users;
+using Tasksmith.Domain.Users;
 using FluentValidation;
 
-namespace FableTodo.Application.Auth;
+namespace Tasksmith.Application.Auth;
 
 public sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest>
 {

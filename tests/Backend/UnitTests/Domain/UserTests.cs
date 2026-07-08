@@ -1,7 +1,7 @@
-using FableTodo.Domain.Users;
+using Tasksmith.Domain.Users;
 using FluentAssertions;
 
-namespace FableTodo.UnitTests.Domain;
+namespace Tasksmith.UnitTests.Domain;
 
 public class UserTests
 {

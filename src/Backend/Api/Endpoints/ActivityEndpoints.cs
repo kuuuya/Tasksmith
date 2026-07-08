@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using FableTodo.Application.Activities;
+using Tasksmith.Application.Activities;
 
-namespace FableTodo.Api.Endpoints;
+namespace Tasksmith.Api.Endpoints;
 
 public static class ActivityEndpoints
 {

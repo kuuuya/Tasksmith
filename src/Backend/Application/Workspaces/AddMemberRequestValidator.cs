@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace FableTodo.Application.Workspaces;
+namespace Tasksmith.Application.Workspaces;
 
 public sealed class AddMemberRequestValidator : AbstractValidator<AddMemberRequest>
 {

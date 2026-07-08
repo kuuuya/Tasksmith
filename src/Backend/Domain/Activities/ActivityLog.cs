@@ -1,6 +1,6 @@
-using TaskStatus = FableTodo.Domain.Tasks.TaskStatus;
+using TaskStatus = Tasksmith.Domain.Tasks.TaskStatus;
 
-namespace FableTodo.Domain.Activities;
+namespace Tasksmith.Domain.Activities;
 
 public enum ActivityAction
 {

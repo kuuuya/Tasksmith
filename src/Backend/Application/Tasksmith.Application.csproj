@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\Domain\FableTodo.Domain.csproj" />
+    <ProjectReference Include="..\Domain\Tasksmith.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

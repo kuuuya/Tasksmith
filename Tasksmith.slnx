@@ -2,23 +2,23 @@
   <Folder Name="/src/" />
   <Folder Name="/src/Backend/" />
   <Folder Name="/src/Backend/Api/">
-    <Project Path="src/Backend/Api/FableTodo.Api.csproj" />
+    <Project Path="src/Backend/Api/Tasksmith.Api.csproj" />
   </Folder>
   <Folder Name="/src/Backend/Application/">
-    <Project Path="src/Backend/Application/FableTodo.Application.csproj" />
+    <Project Path="src/Backend/Application/Tasksmith.Application.csproj" />
   </Folder>
   <Folder Name="/src/Backend/Domain/">
-    <Project Path="src/Backend/Domain/FableTodo.Domain.csproj" />
+    <Project Path="src/Backend/Domain/Tasksmith.Domain.csproj" />
   </Folder>
   <Folder Name="/src/Backend/Infrastructure/">
-    <Project Path="src/Backend/Infrastructure/FableTodo.Infrastructure.csproj" />
+    <Project Path="src/Backend/Infrastructure/Tasksmith.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/Backend/" />
   <Folder Name="/tests/Backend/IntegrationTests/">
-    <Project Path="tests/Backend/IntegrationTests/FableTodo.IntegrationTests.csproj" />
+    <Project Path="tests/Backend/IntegrationTests/Tasksmith.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/tests/Backend/UnitTests/">
-    <Project Path="tests/Backend/UnitTests/FableTodo.UnitTests.csproj" />
+    <Project Path="tests/Backend/UnitTests/Tasksmith.UnitTests.csproj" />
   </Folder>
 </Solution>

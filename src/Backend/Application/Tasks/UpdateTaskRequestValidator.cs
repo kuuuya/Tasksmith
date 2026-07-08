@@ -1,7 +1,7 @@
-using FableTodo.Domain.Tasks;
+using Tasksmith.Domain.Tasks;
 using FluentValidation;
 
-namespace FableTodo.Application.Tasks;
+namespace Tasksmith.Application.Tasks;
 
 public sealed class UpdateTaskRequestValidator : AbstractValidator<UpdateTaskRequest>
 {
